@@ -13,6 +13,15 @@
 - `js/coach.js` 초보자 가이드(추천하는 수와 이유)
 - `js/score.js` 오프라인 마작용 점수 계산기와 점수판
 
+## 마작 사진 점수 계산 (`photo/`)
+
+이긴 손패 사진에서 패를 읽어 점수를 알려 주는 별도 페이지입니다. 게임의 `js/engine.js`와 `js/faces.js`를 함께 씁니다. 사진은 claude.ai 아티팩트로 열었을 때 보는 사람의 Claude가 읽고, 그냥 파일로 열면 패를 직접 넣는 계산기로만 동작합니다.
+
+- `photo/core.js` 점수 계산, 사진 읽기 지시문, 답 해석
+- `photo/app.js` 화면과 조작
+
+아티팩트로 올릴 때는 `index.html`의 `../js/`를 `js/`로 바꾸고 `sample` 권한에 `images: true`를 줍니다.
+
 ## 점검
 
 ```
@@ -22,6 +31,7 @@ node tools/click.js      # 마우스와 터치로 손패를 버릴 수 있는지
 node tools/tutor.js      # 튜토리얼을 처음부터 끝까지 눌러 보기
 node tools/coach.js      # 가이드의 추천을 실제로 눌러 가며 두기
 node tools/score.js      # 점수 계산기를 실제로 눌러 보기
+node tools/photo.js        # 사진 점수 계산기를 실제로 눌러 보기 (Claude의 답은 흉내)
 node tools/kits.js       # 소리 시안(sounds.html)을 모두 눌러 보고 크기를 비교
 node tools/scene.js      # 후반 장면을 여러 화면 크기로 찍기
 node tools/play.js d 1400 850 50   # 브라우저에서 자동으로 두며 화면 찍기 (Playwright)
