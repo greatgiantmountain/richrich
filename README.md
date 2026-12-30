@@ -15,6 +15,7 @@
 npm test                 # 규칙 단위 검사, 자동 대국, 소리 검사
 node tools/audio.js      # 44.1/48/96kHz 장치에서 소리가 나는지 (Playwright)
 node tools/click.js      # 마우스와 터치로 손패를 버릴 수 있는지
+node tools/kits.js       # 소리 시안(sounds.html)을 모두 눌러 보고 크기를 비교
 node tools/scene.js      # 후반 장면을 여러 화면 크기로 찍기
 node tools/play.js d 1400 850 50   # 브라우저에서 자동으로 두며 화면 찍기 (Playwright)
 ```

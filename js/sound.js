@@ -257,12 +257,14 @@ class Sound {
     const go = () => { const t = performance.now(); while (jobs.length && performance.now() - t < 6) this.get(...jobs.shift()); if (jobs.length) setTimeout(go, 12); else this.music(); };
     go();
   }
+  /* 소리 벌(kits.js)을 고르면 synth 대신 쓴다 */
   get(name, arg) {
-    const k = name + ':' + arg; let b = this.cache.get(k);
-    if (!b) { const d = synth[name](arg); b = this.ctx.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); this.cache.set(k, b); }
+    const K = this.kit, k = (K ? K.name : '') + name + ':' + arg; let b = this.cache.get(k);
+    if (!b) { const d = (K && K[name] || synth[name])(arg); b = this.ctx.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); this.cache.set(k, b); }
     return b;
   }
   play(name, arg, { vol = 1, pan = 0, rate = 1, delay = 0, bus = 'hit', wet = 0.15 } = {}) {
+    if (this.kit) wet *= this.kit.wet;
     const c = this.ctx; if (!c || this.cfg.mute || c.state === 'closed') return;
     const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + delay; s.buffer = this.get(name, arg); s.playbackRate.value = rate; g.gain.value = vol; s.connect(g);
     let o = g; if (c.createStereoPanner) { o = c.createStereoPanner(); o.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(o); }
@@ -270,15 +272,19 @@ class Sound {
     if (wet) { const w = c.createGain(); w.gain.value = wet * (this.cfg[bus] / 100) ** 1.6; o.connect(w); w.connect(this.verb); }
     s.start(t); return s;
   }
-  clack(vol = 1, pan = 0, delay = 0) { this.play('clack', ((Math.random() * 12) | 0) + 100 * (this.cfg.mat || 0), { vol, pan, delay, rate: 0.95 + Math.random() * 0.12, wet: 0.12 }); }
-  tick(vol = 1, pan = 0, delay = 0) { this.play('tick', (Math.random() * 8) | 0, { vol, pan, delay, rate: 0.85 + Math.random() * 0.35, wet: 0.08 }); }
+  /* 차분한 벌에서는 잇달아 부딪힐 때 솎아 낸다 */
+  thin(k, delay) { if (!this.kit || !this.ctx) return false; const t = this.ctx.currentTime + delay; if (Math.abs(t - (this.last[k] ?? -9)) < this.kit.gap) return true; this.last[k] = t; return false; }
+  clack(vol = 1, pan = 0, delay = 0) { if (vol < 0.8 && this.thin('clack', delay)) return; this.play('clack', ((Math.random() * 12) | 0) + 100 * (this.cfg.mat || 0), { vol, pan, delay, rate: 0.95 + Math.random() * 0.12, wet: 0.12 }); }
+  tick(vol = 1, pan = 0, delay = 0) { if (this.thin('tick', delay)) return; this.play('tick', (Math.random() * 8) | 0, { vol, pan, delay, rate: 0.85 + Math.random() * 0.35, wet: 0.08 }); }
   slide(vol = 1, pan = 0, delay = 0) { this.play('slide', (Math.random() * 4) | 0, { vol, pan, delay, rate: 0.9 + Math.random() * 0.25, wet: 0.06 }); }
   tile(id, vol = 1, pan = 0, delay = 0) {
+    if (this.kit && vol < 0.8) vol *= this.kit.others; // 남이 버린 패는 더 작게
     this.play('tile', (id >> 2) + 100 * (this.cfg.set || 0), { vol, pan, delay, bus: 'tone', wet: 0.32 });
     if (id === 16 || id === 52 || id === 88) this.play('red', undefined, { vol, pan, delay, bus: 'tone', wet: 0.4 });
   }
   fx(name, arg, o) { return this.play(name, arg, { bus: 'tone', wet: 0.28, ...o }); }
   music() { if (this.pad || !this.ctx) return; const s = this.pad = this.ctx.createBufferSource(); s.buffer = this.get('pad'); s.loop = true; s.connect(this.bus.music); s.start(); }
 }
-if (typeof module !== 'undefined') module.exports = { synth, SR }; else root.Sound = Sound;
+const util = { modes, noise, finish, buf, hz, deg, SR, TAU, rnd, reseed: s => { seed = s; } }; Sound.util = util;
+if (typeof module !== 'undefined') module.exports = { synth, SR, util }; else root.Sound = Sound;
 })(this);

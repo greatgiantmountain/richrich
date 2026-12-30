@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>셔벗 리치 소리 시안</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{word-break:keep-all;color-scheme:light;margin:0;background:#eeeafb;color:#4a4f8f;font:16px/1.5 "IBM Plex Sans KR",sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 48px}
+h1,h2{font-family:"Jua",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,6vw,42px)}h2{font-size:22px;margin:34px 0 12px}
+p{margin:8px 0 0;max-width:38em}
+button{font:600 16px/1.25 "IBM Plex Sans KR",sans-serif;color:inherit;border:0;cursor:pointer;background:#fff;min-height:44px;box-shadow:0 3px 0 #cfcbea;touch-action:manipulation}
+button:hover{background:#faf8ff}button:active{transform:translateY(2px);box-shadow:0 1px 0 #cfcbea}
+button:focus-visible,input:focus-visible{outline:3px solid #8f9bea;outline-offset:3px}
+button[aria-pressed=true]{background:#5b63c4;color:#fff;box-shadow:0 3px 0 #434aa0}
+#kits{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+#kits button{border-radius:20px;padding:16px 16px 18px;text-align:left;font-weight:400;font-size:15px;display:flex;flex-direction:column}
+#kits b{font:400 23px/1.2 "Jua",sans-serif;margin-bottom:6px}
+#kits [data-kit=now]{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:10px 16px;background:#dfdaf4;box-shadow:none}#kits [data-kit=now] b{font-size:18px;margin:0}
+#kits [data-kit=now][aria-pressed=true]{background:#5b63c4}
+#scenes{display:flex;flex-wrap:wrap;gap:10px}#scenes button{border-radius:99px;padding:0 18px}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:16px;min-height:44px}
+#say{flex:1 1 220px;font-weight:600}label{display:flex;align-items:center;gap:10px}input{accent-color:#5b63c4;width:150px;height:44px}
+#book{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;max-width:640px}
+#book button{padding:0;background:none;box-shadow:none;min-height:0;border-radius:8px;transition:transform .16s}#book img{display:block;width:100%}
+#book .on{transform:translateY(-7px)}
+@media(max-width:720px){#kits{grid-template-columns:1fr 1fr}#book{gap:5px}main{padding:26px 14px 40px}#kits [data-kit=now]{flex-wrap:wrap;gap:2px 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>소리 시안</h1>
+<p>소리를 누르면 고른 장면이 처음부터 재생돼요. 장면은 그대로 두고 소리만 바꿔 가며 비교해 보세요.</p>
+<div id="kits"></div>
+<h2>장면</h2><div id="scenes"></div>
+<div id="bar"><span id="say" role="status">소리를 하나 골라 주세요.</span><button type="button" id="stop" style="border-radius:99px;padding:0 18px">멈추기</button><label>음량 <input id="vol" type="range" min="10" max="100" value="80"></label></div>
+<h2>패마다 다른 소리</h2><div id="book"></div>
+</main>
+<script src="js/sound.js"></script><script src="js/kits.js"></script><script src="js/faces.js"></script><script src="js/sounds.js"></script>
+</body></html>
