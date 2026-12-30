@@ -1,9 +1,9 @@
 /* 화면, 연출, 사람의 조작 */
 {
-const { tt, isRed, countOf, shanten, waits, Game } = Riichi, { AI, chooseDiscard, seen } = RiichiAI, { TH, TD } = TILE3;
+const { tt, isRed, countOf, shanten, waits, Game } = Riichi, { AI, seen } = RiichiAI, { TH, TD } = TILE3;
 const $ = i => document.getElementById(i), body = document.body, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 환경 */ } };
-const cfg = { hit: 80, tone: 70, music: 40, mute: false, speed: 1, help: false, hint: false, ...load('jagae.cfg', {}) };
+const cfg = { hit: 80, tone: 70, music: 40, mute: false, speed: 1, help: false, guide: false, ...load('jagae.cfg', {}) };
 const snd = new Sound(cfg); snd.kit = KITS.wood;
 let st; try { st = new Stage3($('cv')); } catch (e) { console.error(e); $('home').innerHTML = '<h1>셔벗 리치</h1><p>이 브라우저에서는 WebGL2를 쓸 수 없어 게임을 그리지 못합니다. 다른 브라우저로 열어 주세요.</p>'; throw Error('WebGL2 없음'); }
 
@@ -119,7 +119,7 @@ function frame(ms) {
   for (const e of E) {
     const w = e.tw; let arc = 0;
     if (w) { w.t += dt; if (w.t > 0) { const k = Math.min(1, w.t / w.dur), q = w.arc ? eIn(k) : eOut(k); for (const f of KEYS) e[f] = w.a[f] + (e.to[f] - w.a[f]) * q; arc = Math.sin(Math.PI * k) * w.arc; if (k >= 1) { e.tw = null; if (e.zone === 'wall') e.vis = 0; w.land && w.land(e); } } }
-    if (!e.vis) continue; const own = game && e.zone === 'hand', act = own && (hov === e.id || sel === e.id); if (!(e.flash > 1)) e.hop += ((act ? (pend ? .28 : .12) : 0) * e.s - e.hop) * .3; else e.hop += (.34 * e.s - e.hop) * .4;
+    if (!e.vis) continue; const own = game && e.zone === 'hand', act = own && (hov === e.id || sel === e.id); if (!(e.flash > 1)) e.hop += ((act ? (pend ? .28 : .12) : own && e.id === hintId ? .16 : 0) * e.s - e.hop) * .3; else e.hop += (.34 * e.s - e.hop) * .4;
     e.dim += ((own && pend && pend.only && !pend.only.includes(e.id) ? 1 : 0) - e.dim) * .2; if (e.flash > 0) e.flash -= dt * 1.8;
     let tn = 0; if (game) { if (own && e.id === hintId && pend) tn = -.55 - .2 * Math.sin(T * 5); else if (own && (isRed(e.id) || dora.includes(e.id >> 2))) tn = -.2; else if (e.id === lastDiscard && e.zone === 'river') tn = -.42; if (ht >= 0 && !own && e.id >> 2 === ht && e.zone !== 'opp' && e.rx < 0) tn = .5; } e.tint += (tn - e.tint) * .25;
     st.put(st.tile, e.x, e.y + arc + e.hop, e.z, e.rx, e.ry, e.rz, e.s, e.zone === 'opp' ? -1 : e.cell, 0, e.dim > .02 ? -e.dim : Math.max(0, Math.min(1, e.flash)), e.tint);
@@ -218,9 +218,20 @@ function panel(r, res, w, before, lastOne, end) {
 
 /* ---------- 사람의 차례 ---------- */
 let pend = null, hintId = -1;
-function act(list) { $('act').innerHTML = ''; list.forEach(([html, fn, hot]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (hot) b.className = 'hot'; b.onclick = () => { snd.unlock(); snd.fx('button'); fn(); }; $('act').append(b); }); }
-function done(v) { const p = pend; if (!p) return; pend = null; hintId = -1; sel = -1; act([]); p.ok(v); }
-function info() { // 텐파이면 대기패와 남은 장수
+function act(list) { $('act').innerHTML = ''; list.forEach(([html, fn, hot, key]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (hot) b.className = 'hot'; if (key) b.dataset.k = key; b.onclick = () => { snd.unlock(); snd.fx('button'); fn(); }; $('act').append(b); }); }
+function done(v) { const p = pend; if (!p) return; pend = null; hintId = -1; sel = -1; act([]); paint(); p.ok(v); }
+/* 초보자 가이드: 추천을 구해 위쪽 말풍선에 적고, 그 패와 버튼을 돋보이게 한다 */
+const guiding = () => cfg.guide && round && !round.g.learn && mode === 'game';
+function guide(r, o, kind) { if (!guiding()) return; Coach[kind](r, 0, o).then(v => { if (!pend || pend.o !== o) return; pend.adv = v; paint(); say(v.title + '. ' + v.why); }).catch(e => console.error(e)); }
+function paint() {
+  const v = guiding() && pend && pend.adv, C = $('coach'), on = guiding() && !!v; if (round && round.g.learn) return; body.classList.toggle('guide', on); hintId = -1; document.querySelectorAll('#act .rec').forEach(b => b.classList.remove('rec')); if (!on) return;
+  if (v.id != null && (v.a === 'discard' ? pend.mode === 'turn' : v.a === 'riichi' && pend.mode === 'riichi')) hintId = v.id;
+  const w = v.tiles && v.tiles.length < 8 ? v.tiles : [], k = pend.mode === 'riichi' && v.a !== 'riichi' ? '' : v.key; for (const b of $('act').children) if (k && b.dataset.k === k) b.classList.add('rec');
+  if (C.adv !== v || !C.firstChild) { C.adv = v; C.innerHTML = `<button type="button" id="cOff" aria-label="초보자 가이드 끄기">끄기</button><strong>${v.title}</strong><div>${v.why}</div>${w.length ? `<div class="nx">${v.tl} ${w.map(t => img(t * 4 + 1)).join('')}<span>${v.n}장</span></div>` : ''}<div id="cAlt"></div>`; $('cOff').onclick = () => { snd.fx('button'); setGuide(false); }; }
+}
+function setGuide(on) { cfg.guide = on; if (!on && pend) pend.adv = null; apply('guide'); settings(); paint(); if (on && pend && round) guide(round, pend.o, pend.mode === 'react' ? 'react' : 'turn'); }
+function info() { const a = $('cAlt'), q = sel >= 0 ? sel : hov; if (a && pend && pend.adv) a.textContent = q >= 0 && pend.mode === 'turn' && pend.adv.best && round.pl[0].hand.includes(q) ? Coach.compare(round, 0, pend.adv.best, q) : ''; waitsInfo(); }
+function waitsInfo() { // 텐파이면 대기패와 남은 장수
   const el = $('info'), r = round; el.innerHTML = ''; if (!r || mode !== 'game' || !r.pl[0].hand.length) return; const P = r.pl[0], n = P.melds.length, full = P.hand.length % 3 === 2, cur = sel >= 0 ? sel : hov, id = full ? (P.hand.includes(cur) ? cur : P.riichi ? P.drawn : -1) : -1;
   if (full && id < 0) return; const hd = P.hand.filter(i => i !== id), c = countOf(hd); if (hd.length % 3 !== 1) return; const w = waits(c, n); if (!w.length) return;
   const sc = seen(r, 0), old = P.hand; P.hand = hd; const fr = r.furiten(0, w) || (id >= 0 && w.includes(id >> 2)), ri = pend && pend.mode === 'riichi';
@@ -232,18 +243,18 @@ const human = {
     const P = r.pl[0]; if (o.tsumo && autoWin) return sleep(200).then(() => ({ a: 'tsumo' }));
     if (P.riichi && !o.tsumo && !o.kan.length) return sleep(Math.max(260, sp(480))).then(() => ({ a: 'discard', id: o.drawn }));
     return new Promise(ok => {
-      const normal = () => { pend = { ok, o, mode: 'turn', only: o.discards }; if (o.discards.length === P.hand.length) pend.only = null; const l = [];
-        if (o.kyuushu) l.push(['구종구패', () => done({ a: 'kyuushu' })]); o.kan.forEach(k => l.push(['깡 ' + img(k.t * 4 + 1), () => done({ a: 'kan', t: k.t })]));
-        if (o.riichi.length) l.push(['리치', () => { pend = { ok, o, mode: 'riichi', only: o.riichi }; sel = -1; act([['취소', normal]]); info(); }, 1]); if (o.tsumo) l.push(['쯔모', () => done({ a: 'tsumo' }), 1]); act(l); info(); };
-      normal(); if (cfg.hint && !P.riichi) hintId = chooseDiscard(r, 0, o.discards, { guard: 1 }).id; say('내 차례' + (o.drawn != null ? ', ' + Faces.NAMES[o.drawn >> 2] + ' 뽑음' : ''));
+      const normal = () => { pend = { ok, o, adv: pend && pend.adv, mode: 'turn', only: o.discards }; if (o.discards.length === P.hand.length) pend.only = null; const l = [];
+        if (o.kyuushu) l.push(['구종구패', () => done({ a: 'kyuushu' }), 0, 'kyuushu']); o.kan.forEach(k => l.push(['깡 ' + img(k.t * 4 + 1), () => done({ a: 'kan', t: k.t }), 0, 'kan' + k.t]));
+        if (o.riichi.length) l.push(['리치', () => { pend = { ok, o, adv: pend.adv, mode: 'riichi', only: o.riichi }; sel = -1; act([['취소', normal]]); info(); paint(); }, 1, 'riichi']); if (o.tsumo) l.push(['쯔모', () => done({ a: 'tsumo' }), 1, 'tsumo']); act(l); info(); paint(); };
+      normal(); guide(r, o, 'turn'); say('내 차례' + (o.drawn != null ? ', ' + Faces.NAMES[o.drawn >> 2] + ' 뽑음' : ''));
     });
   },
   react(r, p, o) {
     if (o.ron && autoWin) return Promise.resolve({ a: 'ron' }); if (!o.ron && noCall) return Promise.resolve({ a: 'pass' });
     return new Promise(ok => {
-      pend = { ok, o, mode: 'react', only: null }; const l = [['패스', () => done({ a: 'pass' })]], set = ids => ids.concat(o.tile).sort((a, b) => a - b).map(i => img(i)).join('');
-      o.chi.forEach(ids => l.push([`치 ${set(ids)}`, () => done({ a: 'chi', ids })])); o.pon.forEach(ids => l.push([o.pon.length > 1 ? `퐁 ${set(ids)}` : '퐁', () => done({ a: 'pon', ids })])); if (o.kan) l.push(['깡', () => done({ a: 'kan' })]); if (o.ron) l.push(['론', () => done({ a: 'ron' }), 1]);
-      act(l); snd.play('hover', undefined, { vol: 1 }); E[o.tile].flash = 1;
+      pend = { ok, o, mode: 'react', only: null }; const l = [['패스', () => done({ a: 'pass' }), 0, 'pass']], set = ids => ids.concat(o.tile).sort((a, b) => a - b).map(i => img(i)).join('');
+      o.chi.forEach(ids => l.push([`치 ${set(ids)}`, () => done({ a: 'chi', ids }), 0, 'chi' + ids])); o.pon.forEach(ids => l.push([o.pon.length > 1 ? `퐁 ${set(ids)}` : '퐁', () => done({ a: 'pon', ids }), 0, 'pon' + ids])); if (o.kan) l.push(['깡', () => done({ a: 'kan' })]); if (o.ron) l.push(['론', () => done({ a: 'ron' }), 1, 'ron']);
+      act(l); guide(r, o, 'react'); snd.play('hover', undefined, { vol: 1 }); E[o.tile].flash = 1;
     });
   }
 };
@@ -274,7 +285,7 @@ $('aWin').onclick = () => { autoWin = !autoWin; $('aWin').setAttribute('aria-pre
 const never = new Promise(() => {}), guard = (o, g) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : async (...a) => { if (g !== gen) return never; const v = await t[k](...a); return g === gen ? v : never; } });
 function slow(ai) { return { async turn(r, p, o) { const t = performance.now(), v = await ai.turn(r, p, o); await sleep(Math.max(0, sp(r.pl[p].riichi ? 260 : 330 + Math.random() * 420) - (performance.now() - t))); return v; }, react: (r, p, o) => ai.react(r, p, o) }; }
 function start(length, saved, opt = {}) {
-  const g = ++gen; snd.unlock(); pend = null; act([]); $('res').hidden = true; mode = 'game'; body.className = opt.learn ? 'learn' : ''; phys = null; round = null; view.shuffled = false; look(cfg.help || !!opt.learn); layout(); if (opt.learn) { autoWin = noCall = false; for (const b of ['aWin', 'aCall']) $(b).setAttribute('aria-pressed', false); }
+  const g = ++gen; snd.unlock(); pend = null; act([]); $('res').hidden = true; mode = 'game'; body.className = opt.learn ? 'learn' : ''; $('coach').innerHTML = ''; phys = null; round = null; view.shuffled = false; look(cfg.help || !!opt.learn); layout(); if (opt.learn) { autoWin = noCall = false; for (const b of ['aWin', 'aCall']) $(b).setAttribute('aria-pressed', false); }
   game = new Game({ length, saved, nextWall: opt.nextWall, view: guard(opt.view ? Object.assign(Object.create(view), opt.view) : view, g), agents: (opt.agents || [human, ...WHO.slice(1).map(w => slow(new AI(w.style)))]).map(a => guard(a, g)) }); game.learn = !!opt.learn; game.run().catch(e => { if (g === gen) { console.error(e); splash('오류가 났습니다', null, 'soft'); } });
 }
 function home() { gen++; snd.fx('button'); pend = null; act([]); round = null; $('res').hidden = true; mode = 'title'; body.className = 'title'; look(cfg.help); sticks = []; zoomTo = 0; parts = []; decal(); const s = load('jagae.save', null), b = $('goOn'); b.hidden = !s; if (s) b.textContent = `이어하기 (${Riichi.WIND[((s.kyoku / 4) | 0) % 4]} ${s.kyoku % 4 + 1}국부터)`; layout(); }
@@ -285,16 +296,16 @@ $('book').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) retur
 function settings() {
   const pick = (k, t, o) => `<div class="o" role="group" aria-label="${t}">${t}<div>${o.map(([v, n]) => `<button type="button" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${cfg[k] === v}">${n}</button>`).join('')}</div></div>`, vol = (k, t) => `<label class="o">${t}<input type="range" id="v-${k}" data-k="${k}" min="0" max="100" value="${cfg[k]}"><output>${cfg[k]}</output></label>`;
   $('setBody').innerHTML = vol('hit', '부딪힘') + vol('tone', '고유음') + vol('music', '배경음')
-    + pick('mute', '소리', [[false, '켜기'], [true, '끄기']]) + pick('speed', '진행 속도', [[1, '보통'], [0.5, '빠르게']]) + pick('help', '패에 숫자 표시', [[false, '끄기'], [true, '켜기']]) + pick('hint', '버릴 패 추천', [[false, '끄기'], [true, '켜기']]);
+    + pick('mute', '소리', [[false, '켜기'], [true, '끄기']]) + pick('speed', '진행 속도', [[1, '보통'], [0.5, '빠르게']]) + pick('help', '패에 숫자 표시', [[false, '끄기'], [true, '켜기']]) + pick('guide', '초보자 가이드 (추천과 이유 보기)', [[false, '끄기'], [true, '켜기']]);
 }
-$('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
+$('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (k === 'guide') { snd.fx('button'); return setGuide(JSON.parse(b.dataset.v)); } cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
 $('setBody').oninput = e => { const k = e.target.dataset.k; if (!k) return; cfg[k] = +e.target.value; e.target.nextElementSibling.value = cfg[k]; apply(k); }; $('setBody').onchange = e => { if (e.target.dataset.k === 'tone') snd.tile(41, 1); else if (e.target.dataset.k === 'hit') snd.clack(1); };
-function apply(k) { snd.apply(); if (!k || k === 'help') { helpOn = cfg.help; st.setLook(Faces.LOOK, Faces.atlas(helpOn)); } store('jagae.cfg', cfg); }
+function apply(k) { snd.apply(); const gb = $('bCoach'); gb.setAttribute('aria-pressed', cfg.guide); gb.textContent = '초보자 가이드 ' + (cfg.guide ? '켬' : '끔'); if (!k || k === 'help') { helpOn = cfg.help; st.setLook(Faces.LOOK, Faces.atlas(helpOn)); } store('jagae.cfg', cfg); }
 const YAKU = [['리치', '1판', '울지 않고 텐파이를 선언'], ['일발', '1판', '리치 뒤 한 바퀴 안에 화료'], ['멘젠쯔모', '1판', '울지 않고 스스로 뽑아 화료'], ['핑후', '1판', '슌쯔 4개, 역패 아닌 머리, 양면 대기'], ['탕야오', '1판', '2부터 8까지만 사용'], ['역패', '1판', '백·발·중, 자풍, 장풍의 커쯔'], ['이페코', '1판', '같은 슌쯔 2개 (울면 무효)'], ['해저·하저·영상·창깡', '1판', '마지막 패, 깡 보충패, 가깡 패로 화료'],
   ['삼색동순', '2판 (울면 1)', '세 무늬의 같은 숫자 슌쯔'], ['일기통관', '2판 (울면 1)', '한 무늬 123 456 789'], ['찬타', '2판 (울면 1)', '모든 몸통에 1·9나 자패'], ['치또이쯔', '2판', '서로 다른 또이쯔 7개'], ['또이또이', '2판', '커쯔 4개'], ['산안커', '2판', '울지 않은 커쯔 3개'], ['삼색동각', '2판', '세 무늬의 같은 숫자 커쯔'], ['산깡쯔·소삼원·혼노두', '2판', '깡 3개 / 삼원패 둘과 머리 / 1·9와 자패만'],
   ['혼일색', '3판 (울면 2)', '한 무늬와 자패'], ['준찬타', '3판 (울면 2)', '모든 몸통에 1·9'], ['량페코', '3판', '이페코 2개'], ['청일색', '6판 (울면 5)', '한 무늬만'], ['역만', '', '국사무쌍, 스안커, 대삼원, 소사희, 대사희, 자일색, 녹일색, 청노두, 구련보등, 스깡쯔, 천화, 지화']];
 $('guide').innerHTML = `<p>패 14장으로 <b>몸통 4개와 머리 1개</b>를 만들면 화료입니다. 몸통은 이어지는 숫자 셋(슌쯔)이나 같은 패 셋(커쯔)이고, 역이 하나 이상 있어야 합니다.</p><h3>조작</h3><p>마우스는 패를 한 번 눌러 버립니다. 터치는 한 번 눌러 고르고 한 번 더 눌러 버립니다. 키보드는 좌우 화살표로 고르고 Enter로 버리며, Esc는 패스입니다.</p><h3>이 게임의 규칙</h3><p>25,000점으로 시작해 30,000점을 기준으로 정산합니다. 적도라는 무늬마다 1장이고, 울어도 탕야오가 됩니다. 한 패에 여러 명이 론할 수 있습니다. 점수가 0점 아래로 내려가면 바로 끝나고, 마지막 국까지 30,000점을 넘은 사람이 없으면 연장합니다. 순위 점수는 +20, +10, -10, -20이며 1위가 20을 더 받습니다. 책임지불은 적용하지 않습니다.</p><h3>역</h3><table>${YAKU.map(y => `<tr><td>${y[0]}</td><td>${y[1]}</td><td>${y[2]}</td></tr>`).join('')}</table>`;
-const tutor = makeTutor({ bright: () => { if (pend) pend.only = null; }, $, snd, human, view, sleep, start, home, load, store, numbers: () => { cfg.help = true; apply('help'); settings(); } }); $('bLearn').onclick = () => tutor.open();
+const tutor = makeTutor({ bright: () => { if (pend) pend.only = null; }, $, snd, human, view, sleep, start, home, load, store, numbers: () => { cfg.help = cfg.guide = true; apply('help'); settings(); } }); $('bCoach').onclick = () => { snd.unlock(); snd.fx('button'); setGuide(!cfg.guide); }; $('bLearn').onclick = () => tutor.open();
 settings(); mx = innerWidth / 2; my = innerHeight / 2;
 Promise.all([['700 80px "Zen Maru Gothic"', '萬發'], ['400 80px "Jua"', '동1'], ['600 40px "IBM Plex Sans KR"', '국1'], ['400 40px "IBM Plex Sans KR"', '국1']].map(a => document.fonts.load(...a))).finally(() => { apply(); home(); let q; addEventListener('resize', () => { clearTimeout(q); q = setTimeout(layout, 80); }); requestAnimationFrame(frame); });
 window.jagae = { snd, start, sync, board, cfg, E, stage: st, get round() { return round; }, get pend() { return pend; }, done, act: () => [...$('act').children] };

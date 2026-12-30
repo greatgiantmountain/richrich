@@ -23,6 +23,6 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
       if (i < 13) await p.click('#tN');
     }
     if (Z < 14) return console.log(w, A, '~', Z, 'ok');
-    const s = await p.evaluate(() => JSON.parse(localStorage.getItem('jagae.save')).kyoku); if (s !== 2) fail(w, '저장된 게임이 바뀜'); await p.click('#tX'); if (await p.evaluate(() => document.body.className.includes('learn'))) fail(w, 'learn 남음'); await p.click('#bLearn'); await p.click('#tP'); await p.waitForFunction(() => jagae.round, null, { timeout: 9000 }); if (!await p.evaluate(() => jagae.cfg.help && !document.body.className.includes('learn'))) fail(w, '시작'); console.log(w, '끝까지 ok');
+    const s = await p.evaluate(() => JSON.parse(localStorage.getItem('jagae.save')).kyoku); if (s !== 2) fail(w, '저장된 게임이 바뀜'); await p.click('#tX'); if (await p.evaluate(() => document.body.className.includes('learn'))) fail(w, 'learn 남음'); await p.click('#bLearn'); await p.click('#tN'); await p.waitForFunction(() => jagae.round, null, { timeout: 9000 }); if (!await p.evaluate(() => jagae.cfg.help && jagae.cfg.guide && !document.body.className.includes('learn'))) fail(w, '시작'); console.log(w, '끝까지 ok');
   })); await b.close(); process.exit(bad ? 1 : 0);
 })();

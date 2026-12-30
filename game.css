@@ -57,9 +57,8 @@ dialog::backdrop{background:#f0c3c899}dialog h2{font-size:32px;margin-bottom:12p
 @media(max-width:520px){.yk{columns:1}.sco div{grid-template-columns:32px 1fr auto 70px;gap:8px}#act button{min-width:64px;font-size:17px;padding:4px 10px}label.o{grid-template-columns:86px 1fr 36px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important}#splash b{animation:none}}
 
-#home .one{min-height:52px;font-size:17px}
 #coach{display:none;position:absolute;left:50%;top:10px;translate:-50%;width:min(520px,calc(100vw - 340px));background:#fff;border-radius:22px;padding:12px 20px 14px;font-size:17px;line-height:1.45;box-shadow:0 8px 30px #c73f5838}
-.learn #coach{display:block}.learn #auto{display:none!important}#coach b{color:var(--c)}#coach.new{animation:rise .3s}
+.learn #coach,.guide #coach{display:block}.learn #auto{display:none!important}#coach b{color:var(--c)}#coach.new{animation:rise .3s}
 @media(max-width:800px){#coach{top:58px;width:calc(100vw - 20px);font-size:16px;padding:10px 16px 12px}}
 @media(max-height:520px){#coach{top:6px;width:min(460px,calc(100vw - 220px));font-size:15px;padding:7px 14px 8px}}
 #dTut{width:min(760px,calc(100vw - 20px));height:min(620px,calc(100% - 24px));padding:0;overflow:hidden}
@@ -74,3 +73,7 @@ dialog::backdrop{background:#f0c3c899}dialog h2{font-size:32px;margin-bottom:12p
 .op{display:grid;gap:10px;justify-items:start}.op button{max-width:100%;border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:16px;text-align:left}.op span{display:flex}.op img{width:clamp(18px,4.6vw,34px);display:block}.op .ok{background:#d7ecd9;box-shadow:0 3px 0 #a9cfae}.op .no{opacity:.55}
 .fb{min-height:54px;margin:14px 0 0!important;font-weight:600}.fb.y{color:#2b6d3e}
 @media(max-width:620px){#info:has(+#act button:nth-child(2)){display:none}}
+.guide #coach{padding-right:76px;font-size:15px}#coach strong{display:block;font:400 21px/1.25 "Jua",sans-serif;color:var(--c)}#cOff{position:absolute;right:10px;top:8px;min-height:44px;padding:0 13px;font-size:13px;pointer-events:auto}
+.nx{display:flex;align-items:center;gap:2px;margin-top:4px;font-size:14px;font-weight:600}.nx img{height:32px}.nx img:first-of-type{margin-left:6px}.nx span{margin-left:6px;white-space:nowrap}#cAlt{color:#27623a;font-weight:600;min-height:1.4em;font-size:14px}
+#act .rec{outline:4px solid #f3b63f;outline-offset:2px}
+@media(max-height:520px){.guide #coach{padding-right:66px;font-size:13px;line-height:1.35}#coach strong{font-size:17px}.nx{margin-top:1px}.nx img{height:22px}#cAlt{min-height:0;font-size:13px}}

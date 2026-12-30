@@ -61,10 +61,10 @@ function chooseDiscard(r, p, list, style) {
   const min = Math.min(...cs.map(x => x.s));
   const wd = th.length ? [5, 30, 160, 400][Math.min(3, Math.max(0, min))] * style.guard : 0;
   for (const x of cs) {
-    x.u = 0;
+    x.u = 0; x.w = [];
     if (x.s === min || (th.length && x.s === min + 1)) {
       c[x.t]--;
-      for (let t = 0; t < 34; t++) { const left = 4 - sc[t]; if (left > 0 && c[t] < 4 && (!mask || mask(t))) { c[t]++; if (sh(c) < x.s) x.u += left; c[t]--; } }
+      for (let t = 0; t < 34; t++) { const left = 4 - sc[t]; if (left > 0 && c[t] < 4 && (!mask || mask(t))) { c[t]++; if (sh(c) < x.s) { x.u += left; x.w.push(t); } c[t]--; } }
       c[x.t]++;
     }
     let keep = 0;
@@ -74,12 +74,13 @@ function chooseDiscard(r, p, list, style) {
     x.d = th.reduce((a, h) => a + danger(r, p, h.q, x.t, sc) * h.w, 0);
     x.v = x.u - keep - (x.s - min) * 130 - x.d * wd;
   }
-  cs.sort((a, b) => b.v - a.v);
+  cs.sort((a, b) => b.v - a.v); cs[0].all = cs; cs[0].mask = mask; cs[0].min = min; cs[0].th = th.map(h => h.q);
   return cs[0];
 }
 const STYLES = {
   attack: { guard: 0.45, call: 1.25, riichi: 1 },
   balance: { guard: 1, call: 1, riichi: 1 },
+  guide: { guard: 1.2, call: 1, riichi: 1 }, // 초보자 가이드가 따르는 판단
   guard: { guard: 1.9, call: 0.7, riichi: 0.85 }
 };
 class AI {
@@ -131,6 +132,6 @@ class AI {
     return best && this.rng() < best.want ? { a: best.a, ids: best.ids } : { a: 'pass' };
   }
 }
-const API = { AI, chooseDiscard, seen, STYLES };
+const API = { AI, chooseDiscard, seen, STYLES, SIMPLE, bestPlan, isYakuhai, threats, danger };
 if (typeof module !== 'undefined') module.exports = API; else root.RiichiAI = API;
 })(this);

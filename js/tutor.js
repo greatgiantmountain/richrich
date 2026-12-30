@@ -21,7 +21,7 @@ const steps = () => [ // 글꼴을 읽은 뒤에 그려야 해서 열 때 만든
   { t: '점수를 올려 주는 도라', h: `<p>상 가운데에 뒤집힌 패 한 장이 <b>도라 표시패</b>예요. 그 <b>다음 숫자</b>가 도라이고, 가지고 이기면 한 장마다 점수가 올라가요. 9 다음은 1이에요.</p><p>도라는 역이 아니라 덤이라서, 도라만으로는 이길 수 없어요. 붉은색으로 그린 5도 도라로 쳐요.</p>${row([['4s', '표시패']])}`, ask: '그러면 도라는 무엇일까요?', pick: '3s4s5s5p', yes: '5s', ok: '맞아요. 4삭 다음인 5삭이 도라예요.', no: '표시패의 바로 다음 숫자를 찾아보세요.' },
   { t: '연습 1. 리치로 이기기', h: '<p>이제 진짜 상에 앉아 볼까요? 무엇을 하면 되는지 위쪽에서 하나씩 알려 드릴게요.</p><p>목표는 <b>울지 않고 텐파이를 만들어 리치</b>를 거는 거예요. 1분 정도 걸려요.</p>', play: 0 },
   { t: '연습 2. 퐁으로 빠르게 이기기', h: `<p>이번에는 <b>역패</b>를 노려요. 발이 두 장 있을 때 누군가 발을 버리면 퐁을 해서 바로 역을 만들 수 있어요.</p>${row([['66z', '발 두 장'], ['6z', '한 장 더']])}`, play: 1 },
-  { t: '이제 둘 수 있어요', h: '<p>외울 것은 세 가지예요.</p><p><b>하나.</b> 묶음 넷과 짝 하나를 만들어요.<br><b>둘.</b> 외톨이 글자패부터 버려요.<br><b>셋.</b> 울지 않고 텐파이가 되면 리치를 걸어요.</p><p>다른 역은 첫 화면의 ‘규칙과 역’에서 볼 수 있어요. 설정에서 ‘버릴 패 추천’을 켜면 어떤 패를 버릴지 도와줘요.</p>', end: 1 }
+  { t: '이제 둘 수 있어요', h: '<p>외울 것은 세 가지예요.</p><p><b>하나.</b> 묶음 넷과 짝 하나를 만들어요.<br><b>둘.</b> 외톨이 글자패부터 버려요.<br><b>셋.</b> 울지 않고 텐파이가 되면 리치를 걸어요.</p><p>다른 역은 첫 화면의 ‘규칙과 역’에서 볼 수 있어요. <b>초보자 가이드</b>를 켜고 시작하면, 플레이하는 동안 추천하는 수와 이유를 계속 알려 드려요.</p>', end: 1 }
 ];
 
 /* 정해 둔 패산. 자리 0..52는 배패, 그 뒤는 차례대로 뽑는 패 */
@@ -50,7 +50,7 @@ root.makeTutor = function ({ bright, $, snd, human, view, sleep, start, home, lo
     at = i; store('jagae.learn', i); const s = STEPS[i]; $('tPr').max = STEPS.length; $('tPr').value = i + 1; $('tP').style.visibility = i ? '' : 'hidden';
     const q = s.pick ? `<div class="pk${s.hand ? ' hand14' : ''}">${parse(s.pick).map(t => `<button type="button" data-t="${t}">${pic(t)}</button>`).join('')}</div>` : s.op ? `<div class="op">${s.op.map(([p, n], k) => `<button type="button" data-o="${k}">${p ? `<span>${pics(p)}</span>` : ''}${n}</button>`).join('')}</div>` : '';
     B.innerHTML = `<h2>${s.t}</h2>${s.h}${s.ask ? `<div class="ask">${s.ask}</div>${q}<p class="fb" role="status"></p>` : ''}`; B.scrollTop = 0;
-    $('tN').textContent = s.play != null ? '연습 시작' : s.end ? '동풍전 시작' : '다음'; $('tP').textContent = s.end ? '숫자 표시하고 시작' : '이전'; $('tN').focus({ preventScroll: true });
+    $('tN').textContent = s.play != null ? '연습 시작' : s.end ? '가이드 켜고 시작' : '다음'; $('tP').textContent = s.end ? '그냥 시작' : '이전'; $('tN').focus({ preventScroll: true });
     const fb = B.querySelector('.fb'), tell = (t, y) => { fb.textContent = t; fb.className = 'fb' + (y ? ' y' : ''); fb.scrollIntoView({ block: 'nearest' }); if (y) snd.fx('dora', undefined, { vol: .8, delay: .15 }); }; let left = s.pick && parse(s.yes).length;
     B.onclick = e => {
       const b = e.target.closest('button'); if (!b || b.className || !s.ask) return; snd.unlock();
@@ -69,8 +69,8 @@ root.makeTutor = function ({ bright, $, snd, human, view, sleep, start, home, lo
       async discard(r, p, id, ri) { await view.discard(r, p, id, ri); if (p === 0 && P.wait[k - 1] && !(r.pl[0].riichi && !ri)) coach(P.wait[k - 1]); },
       async result(...a) { coach('이겼어요! 아래에서 역과 점수를 확인해요.'); await view.result(...a); home(); show(at + 1); D.showModal(); await new Promise(() => {}); } } });
   }
-  $('tN').onclick = () => { snd.unlock(); snd.fx('button'); const s = STEPS[at]; if (s.play != null) practice(s.play); else if (s.end) { store('jagae.learn', 0); D.close(); start(4); } else show(at + 1); };
-  $('tP').onclick = () => { snd.fx('button'); if (STEPS[at].end) { store('jagae.learn', 0); numbers(); D.close(); start(4); } else show(at - 1); };
+  $('tN').onclick = () => { snd.unlock(); snd.fx('button'); const s = STEPS[at]; if (s.play != null) practice(s.play); else if (s.end) { store('jagae.learn', 0); numbers(); D.close(); start(4); } else show(at + 1); };
+  $('tP').onclick = () => { snd.fx('button'); if (STEPS[at].end) { store('jagae.learn', 0); D.close(); start(4); } else show(at - 1); };
   $('tX').onclick = () => { snd.fx('button'); D.close(); };
   return { open() { STEPS ??= steps(); snd.unlock(); snd.fx('button'); show(Math.min(STEPS.length - 1, load('jagae.learn', 0))); D.showModal(); } };
 };

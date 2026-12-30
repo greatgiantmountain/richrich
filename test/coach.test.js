@@ -1,0 +1,15 @@
+// 가이드가 늘 둘 수 있는 수를 추천하고 설명하는지, 그대로 두면 어떤 성적이 나오는지 자동 대국으로 확인한다
+const R = require('../js/engine.js'), { AI, chooseDiscard } = require('../js/ai.js'), Coach = require('../js/coach.js'), assert = require('assert');
+(async () => {
+  const N = +process.argv[2] || 12, rival = process.argv[3] || 'mix'; let s = +process.argv[4] || 9; const seenWall = new Set(), rng = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, // 짧은 주기로 같은 판이 되풀이되지 않는 난수
+     nop = async () => {}, said = {}, place = [0, 0, 0, 0], st = { pt: 0, win: 0, deal: 0, rounds: 0 };
+  const see = (v, o, turn) => { assert(v.title && v.why, 'empty'); const x = v.title + v.why; assert(!/undefined|NaN|null/.test(x), x); const k = v.why.replace(/[1-9][만통삭]|완성까지 \d+장/g, '#').replace(/(동|남|서|북|백|발|중)(은|는) /g, '@$2 ').replace(/범이|달토|부엉이|나(?=가|에게|,)/g, '누구'); said[k] = (said[k] || 0) + 1; if (v.tiles) assert(v.tiles.every(t => t >= 0 && t < 34)); if (turn && v.a === 'discard') { assert(o.discards.includes(v.id)); if (v.best) { assert.equal(v.best.t, v.id >> 2); o.discards.forEach(i => assert(!/undefined|NaN/.test(Coach.compare(turn, turn.cur, v.best, i)))); } } };
+  const guide = { async turn(r, p, o) { const v = await Coach.turn(r, p, o); see(v, o, r); return v; }, async react(r, p, o) { if (!o.ron && !o.pon.length && !o.chi.length) return { a: 'pass' }; const v = await Coach.react(r, p, o); see(v, o); return v; } };
+  // 초보: 완성에 가까워지는 패는 고르지만, 받는 패 수와 위험을 보지 않는다
+  const novice = { async turn(r, p, o) { if (o.tsumo) return { a: 'tsumo' }; const b = chooseDiscard(r, p, o.discards, { guard: 0 }), l = b.all.filter(x => x.s === b.min); const x = l[(rng() * l.length) | 0]; return o.riichi.includes(x.id) ? { a: 'riichi', id: x.id } : { a: 'discard', id: x.id }; }, async react(r, p, o) { return o.ron ? { a: 'ron' } : { a: 'pass' }; } };
+  for (let g = 0; g < N; g++) { const me = g % 4, ag = [0, 1, 2, 3].map(q => q === me ? guide : rival === 'novice' ? novice : new AI(['attack', 'balance', 'guard'][(q + g) % 3], rng)); if (rival === 'self') ag[me] = novice;
+    const view = { start: nop, deal: nop, sorted: nop, draw: nop, discard: nop, call: nop, dora: nop, riichi: nop, stick: nop, gameOver: nop, result: async (r, res) => { st.rounds++; seenWall.add(r.wall.slice(0, 20).join()); if (res.type === 'win') res.wins.forEach(w => { if (w.p === me) st.win++; if (w.from === me) st.deal++; }); } };
+    const f = await new R.Game({ agents: ag, view, length: 4, rng }).run(), k = f.findIndex(x => x.p === me); place[k]++; st.pt += f[k].pt; }
+  console.log(rival, N + '판 순위', place.join(' '), '평균', (place.reduce((a, n, i) => a + n * (i + 1), 0) / N).toFixed(2), '화료율', (st.win / st.rounds).toFixed(3), '방총률', (st.deal / st.rounds).toFixed(3), '국', st.rounds, '서로 다른 패산', seenWall.size); assert(seenWall.size > st.rounds * 0.99);
+  if (process.argv[5]) Object.entries(said).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => console.log(n, k));
+})().catch(e => { console.error(e); process.exit(1); });

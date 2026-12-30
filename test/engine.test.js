@@ -28,11 +28,11 @@ assert.equal(pay(1,30,1,2)[1],1000);assert.equal(pay(3,30,0,2)[0],5800);assert.e
 assert.deepEqual(R.waits(R.countOf(T('1112345678999m')),0),[0,1,2,3,4,5,6,7,8]);
 assert.deepEqual(R.waits(R.countOf(T('23456m11p')),2),[0,3,6]);
 // 샹텐을 화료 분해와 대조
-{let s=7;const rng=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;for(let k=0;k<3000;k++){const w=[...Array(36).keys()].map(i=>[rng(),i]).sort((a,b)=>a[0]-b[0]).slice(0,14).map(x=>x[1]);const c=R.countOf(w);const win=R.decompose(c,4).length>0;assert.equal(R.normalShanten(c,0)===-1,win)}}
+{let s=7;const rng=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};for(let k=0;k<3000;k++){const w=[...Array(36).keys()].map(i=>[rng(),i]).sort((a,b)=>a[0]-b[0]).slice(0,14).map(x=>x[1]);const c=R.countOf(w);const win=R.decompose(c,4).length>0;assert.equal(R.normalShanten(c,0)===-1,win)}}
 console.log('unit ok');
 // 자동 대국
 (async()=>{
- const N=+process.argv[2]||60;let s=42;const rng=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
+ const N=+process.argv[2]||60;let s=42;const rng=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
  const st={rounds:0,win:0,tsumo:0,draw:0,abort:0,riichi:0,called:0,deal:[0,0,0,0],wins:[0,0,0,0],yaku:{},first:[0,0,0,0],pts:0},t0=Date.now();
  const chkR=r=>{const all=[...r.live.slice(r.pos),...r.dead.slice(r.rinshan)];r.pl.forEach(P=>{all.push(...P.hand);P.melds.forEach(m=>all.push(...m.tiles));P.river.forEach(d=>{if(!d.taken)all.push(d.id)})});assert.equal(new Set(all).size,all.length)};
  const nop=async()=>{};
