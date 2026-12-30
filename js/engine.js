@@ -123,12 +123,12 @@ function evaluate(x) {
   if (!suits.size) ym0.push(['자일색', 1]);
   if (types.every(t => GREEN.has(t))) ym0.push(['녹일색', 1]);
   const cand = [];
-  const add = (yaku, fu, ym) => cand.push({ yaku, fu, ym });
+  const add = (yaku, fu, ym, det) => cand.push({ yaku, fu, ym, det });
 
   if (!x.melds.length && kokushiShanten(c) === -1) add([], 0, [['국사무쌍', 1]].concat(ym0.filter(y => y[0].endsWith('화'))));
   if (!x.melds.length && chiitoiShanten(c) === -1) {
     const y = base.concat(common, [['치또이쯔', 2]]); if (honro) y.push(['혼노두', 2]);
-    add(y, 25, ym0.slice());
+    add(y, 25, ym0.slice(), [['치또이쯔', 25]]);
   }
   const meldSets = x.melds.map(m => m.type === 'chi' ? { k: 's', t: Math.min(...m.tiles.map(tt)), open: true }
     : { k: 't', t: tt(m.tiles[0]), open: m.type !== 'ankan', kan: m.type !== 'pon' });
@@ -146,13 +146,13 @@ function evaluate(x) {
       else { const o = wt - sets[pl].t, n = sets[pl].t % 9; if (o === 1) wait = 'kan'; else if ((o === 2 && n === 0) || (o === 0 && n === 6)) wait = 'pen'; }
       const yp = t => (t >= 31 ? 2 : 0) + (t === x.seat ? 2 : 0) + (t === x.round ? 2 : 0);
       const pinfu = men && runs.length === 4 && wait === 'ryan' && !yp(d.pair);
-      let fu = 20;
-      for (const s of trips) { let f = 2; if (!s.open && !s.ron) f *= 2; if (isYao(s.t)) f *= 2; if (s.kan) f *= 4; fu += f; }
-      fu += yp(d.pair);
-      if (wait === 'tan' || wait === 'kan' || wait === 'pen') fu += 2;
-      if (x.tsumo && !pinfu) fu += 2;
-      if (!x.tsumo && men) fu += 10;
-      if (!x.tsumo && open && fu === 20) fu = 30;
+      let fu = 20; const det = [['기본', 20]], plus = (n, f) => { if (f) { fu += f; det.push([n, f]); } }; // det: 부가 어떻게 붙었는지
+      for (const s of trips) { let f = 2; if (!s.open && !s.ron) f *= 2; if (isYao(s.t)) f *= 2; if (s.kan) f *= 4; plus((s.open || s.ron ? '밍' : '안') + (s.kan ? '깡' : '커') + (isYao(s.t) ? ' (1·9·글자패)' : ''), f); }
+      plus('역패 머리', yp(d.pair));
+      if (wait === 'tan' || wait === 'kan' || wait === 'pen') plus({ tan: '단기', kan: '간짱', pen: '변짱' }[wait] + ' 대기', 2);
+      if (x.tsumo && !pinfu) plus('쯔모', 2);
+      if (!x.tsumo && men) plus('멘젠 론', 10);
+      if (!x.tsumo && open && fu === 20) plus('울고 론', 10);
       fu = Math.ceil(fu / 10) * 10;
       const y = base.concat(common);
       if (pinfu) y.push(['핑후', 1]);
@@ -187,7 +187,7 @@ function evaluate(x) {
         const o = [...suits][0] * 9;
         if ([3, 1, 1, 1, 1, 1, 1, 1, 3].every((n, i) => c[o + i] >= n)) ym.push(['구련보등', 1]);
       }
-      add(y, fu, ym);
+      add(y, fu, ym, det);
     }
   }
   let best = null;
@@ -198,10 +198,10 @@ function evaluate(x) {
       if (!k.yaku.length) continue;
       const y = k.yaku.slice();
       const n = l => (l || []).reduce((a, t) => a + ac[t], 0);
-      const d = n(x.dora), u = x.riichi ? n(x.ura) : 0, a = all.filter(isRed).length;
+      const d = n(x.dora), u = x.riichi ? n(x.ura) : 0, a = x.red ?? all.filter(isRed).length;
       if (d) y.push(['도라', d]); if (a) y.push(['적도라', a]); if (u) y.push(['뒷도라', u]);
       const han = y.reduce((s, v) => s + v[1], 0);
-      r = { yaku: y, yakuman: 0, han, fu: k.fu, base: limitBase(han, k.fu) };
+      r = { yaku: y, yakuman: 0, han, fu: k.fu, det: k.det, base: limitBase(han, k.fu) };
     }
     if (!best || r.base > best.base || (r.base === best.base && (r.han > best.han || (r.han === best.han && r.fu > best.fu)))) best = r;
   }
@@ -475,6 +475,6 @@ class Game {
     return this.kyoku >= this.length && (top >= 30000 || this.kyoku >= this.length + 4);
   }
 }
-const API = { tt, isRed, isHonor, isYao, nextDora, countOf, shanten, normalShanten, waits, evaluate, payments, decompose, Round, Game, WIND };
+const API = { tt, isRed, isHonor, isYao, nextDora, countOf, shanten, normalShanten, waits, evaluate, payments, limitBase, decompose, Round, Game, WIND };
 if (typeof module !== 'undefined') module.exports = API; else root.Riichi = API;
 })(this);

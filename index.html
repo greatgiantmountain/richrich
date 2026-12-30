@@ -26,12 +26,14 @@
   <button type="button" id="goOn" hidden></button>
   <div class="row"><button type="button" id="bLearn">마작 배우기</button><button type="button" id="bCoach" aria-pressed="false">초보자 가이드</button></div>
   <div class="row"><button type="button" id="bBook">패 소리 듣기</button><button type="button" id="bGuide">규칙과 역</button></div>
+  <button type="button" id="bScore">오프라인 점수 계산기</button>
 </main>
 <section id="res" hidden aria-live="polite"></section>
 <dialog id="dSet"><h2>설정</h2><div id="setBody"></div><button type="button" class="main close">닫기</button></dialog>
 <dialog id="dBook"><h2>패 소리 듣기</h2><p>부드러운 나무 건반 소리입니다. 만은 낮은 한 음, 통은 위로 이어지는 두 음, 삭은 아래로 짧게 끊는 두 음입니다. 바람패는 두 음이 함께 울리고, 삼원패는 저마다 다른 화음입니다.</p><div id="book"></div><button type="button" class="main close">닫기</button></dialog>
 <dialog id="dGuide"><h2>규칙과 역</h2><div id="guide"></div><button type="button" class="main close">닫기</button></dialog>
 <dialog id="dTut" aria-label="마작 배우기"><div id="tTop"><progress id="tPr" aria-label="진도"></progress><button type="button" id="tX">나가기</button></div><div id="tBody"></div><div id="tFoot"><button type="button" id="tP">이전</button><button type="button" id="tN" class="main">다음</button></div></dialog>
+<dialog id="dScore" aria-label="점수 계산기"><div id="sTop"><h2>점수 계산기</h2><button type="button" id="sX">닫기</button></div><div id="sTabs" role="tablist"></div><div id="sBody"></div><div id="sFoot"></div></dialog>
 <div id="live" aria-live="polite"></div>
 <noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
 <script src="js/engine.js"></script>
@@ -42,6 +44,7 @@
 <script src="js/stage.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/tutor.js"></script>
+<script src="js/score.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

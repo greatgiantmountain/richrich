@@ -1,1 +1,1 @@
-{ "name": "jagae-riichi", "private": true, "scripts": { "test": "node test/engine.test.js 20 && node test/sound.test.js 0 && node test/sound.test.js 1 && node test/kits.test.js && node test/coach.test.js 40" } }
+{ "name": "jagae-riichi", "private": true, "scripts": { "test": "node test/engine.test.js 20 && node test/sound.test.js 0 && node test/sound.test.js 1 && node test/kits.test.js && node test/coach.test.js 40 && node test/score.test.js" } }
