@@ -1,10 +1,10 @@
 // 실제 브라우저에서 자동으로 두어 보며 오류를 찾고 장면을 찍는다: node tools/play.js 이름 폭 높이 초
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 (async () => {
-  const [, , tag, w, h, sec, theme, speed] = process.argv; const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +w, height: +h }, reducedMotion: speed ? 'reduce' : 'no-preference' });
+  const [, , tag, w, h, sec, theme, speed] = process.argv; const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: .5, reducedMotion: speed ? 'reduce' : 'no-preference' });
   p.on('console', m => m.type() === 'error' && console.log(tag, m.text())); p.on('pageerror', e => console.log(tag, 'ERR', e.stack));
   await p.goto('file://' + require('path').resolve('index.html')); await p.waitForTimeout(1200); await p.screenshot({ path: `/tmp/${tag}-title.png` });
-  await p.evaluate(s => { jagae.cfg.speed = s; }, +speed || 0.5); if (theme && theme !== '-') { await p.click('#bSet'); await p.click(`[data-v='"${theme}"']`); await p.click('#dSet .close'); }
+   await p.evaluate(s => { jagae.cfg.speed = s; }, +speed || 0.5); 
   await p.click('#go4'); await p.waitForTimeout(1500); await p.screenshot({ path: `/tmp/${tag}-mix.png` });
   const t0 = Date.now(); let n = 0, shots = {}, acts = 0, overs = 0;
   while (Date.now() - t0 < sec * 1000) {

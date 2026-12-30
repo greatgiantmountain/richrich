@@ -4,7 +4,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 text = ''.join(open(f, encoding='utf8').read() for f in glob.glob(root + '/js/*.js') + glob.glob(root + '/*.html'))
 ko = ''.join(sorted(set(c for c in text if c.isprintable() and ord(c) < 0x1F000) | set(map(chr, range(32, 127)))))
 KJ = '一二三四五六七八九萬東南西北白發中'
-fams = [('Yuji Syuku', '400', KJ), ('Shippori Mincho', '500', KJ), ('Shippori Mincho', '700', KJ), ('Zen Maru Gothic', '700', KJ), ('Hahmlet', '700', ko), ('IBM Plex Sans KR', '400', ko), ('IBM Plex Sans KR', '600', ko)]
+fams = [('Zen Maru Gothic', '700', KJ), ('Jua', '400', ko), ('IBM Plex Sans KR', '400', ko), ('IBM Plex Sans KR', '600', ko)]
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/125 Safari/537.36'}
 get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=UA)).read()
 out = ['/* tools/fonts.py가 만든 파일. 글꼴은 모두 SIL Open Font License 1.1 */']
