@@ -3,8 +3,8 @@
 const { tt, isRed, countOf, shanten, waits, Game } = Riichi, { AI, chooseDiscard, seen } = RiichiAI, { TH, TD } = TILE3;
 const $ = i => document.getElementById(i), body = document.body, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 환경 */ } };
-const cfg = { mat: 0, set: 0, hit: 80, tone: 70, music: 40, mute: false, speed: 1, help: false, hint: false, ...load('jagae.cfg', {}) };
-const snd = new Sound(cfg);
+const cfg = { hit: 80, tone: 70, music: 40, mute: false, speed: 1, help: false, hint: false, ...load('jagae.cfg', {}) };
+const snd = new Sound(cfg); snd.kit = KITS.wood;
 let st; try { st = new Stage3($('cv')); } catch (e) { console.error(e); $('home').innerHTML = '<h1>셔벗 리치</h1><p>이 브라우저에서는 WebGL2를 쓸 수 없어 게임을 그리지 못합니다. 다른 브라우저로 열어 주세요.</p>'; throw Error('WebGL2 없음'); }
 
 /* ---------- 등장인물 ---------- */
@@ -283,10 +283,10 @@ document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onc
 $('book').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; snd.unlock(); snd.clack(0.6); snd.tile(b.dataset.t * 4 + 1, 1, 0, 0.012); };
 function settings() {
   const pick = (k, t, o) => `<div class="o" role="group" aria-label="${t}">${t}<div>${o.map(([v, n]) => `<button type="button" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${cfg[k] === v}">${n}</button>`).join('')}</div></div>`, vol = (k, t) => `<label class="o">${t}<input type="range" id="v-${k}" data-k="${k}" min="0" max="100" value="${cfg[k]}"><output>${cfg[k]}</output></label>`;
-  $('setBody').innerHTML = pick('mat', '패 부딪히는 소리', [[0, '전통 패'], [1, '옥돌'], [2, '대나무와 뼈']]) + pick('set', '패 고유음', [[0, '국악기'], [1, '오르골']]) + vol('hit', '부딪힘') + vol('tone', '고유음') + vol('music', '배경음')
+  $('setBody').innerHTML = vol('hit', '부딪힘') + vol('tone', '고유음') + vol('music', '배경음')
     + pick('mute', '소리', [[false, '켜기'], [true, '끄기']]) + pick('speed', '진행 속도', [[1, '보통'], [0.5, '빠르게']]) + pick('help', '패에 숫자 표시', [[false, '끄기'], [true, '켜기']]) + pick('hint', '버릴 패 추천', [[false, '끄기'], [true, '켜기']]);
 }
-$('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); if (k === 'set') [0, 11, 22, 32].forEach((t, i) => snd.tile(t * 4 + 1, 0.8, 0, i * 0.25)); else [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
+$('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
 $('setBody').oninput = e => { const k = e.target.dataset.k; if (!k) return; cfg[k] = +e.target.value; e.target.nextElementSibling.value = cfg[k]; apply(k); }; $('setBody').onchange = e => { if (e.target.dataset.k === 'tone') snd.tile(41, 1); else if (e.target.dataset.k === 'hit') snd.clack(1); };
 function apply(k) { snd.apply(); if (!k || k === 'help') st.setLook(Faces.LOOK, Faces.atlas(cfg.help)); store('jagae.cfg', cfg); }
 const YAKU = [['리치', '1판', '울지 않고 텐파이를 선언'], ['일발', '1판', '리치 뒤 한 바퀴 안에 화료'], ['멘젠쯔모', '1판', '울지 않고 스스로 뽑아 화료'], ['핑후', '1판', '슌쯔 4개, 역패 아닌 머리, 양면 대기'], ['탕야오', '1판', '2부터 8까지만 사용'], ['역패', '1판', '백·발·중, 자풍, 장풍의 커쯔'], ['이페코', '1판', '같은 슌쯔 2개 (울면 무효)'], ['해저·하저·영상·창깡', '1판', '마지막 패, 깡 보충패, 가깡 패로 화료'],
@@ -295,5 +295,5 @@ const YAKU = [['리치', '1판', '울지 않고 텐파이를 선언'], ['일발'
 $('guide').innerHTML = `<p>패 14장으로 <b>몸통 4개와 머리 1개</b>를 만들면 화료입니다. 몸통은 이어지는 숫자 셋(슌쯔)이나 같은 패 셋(커쯔)이고, 역이 하나 이상 있어야 합니다.</p><h3>조작</h3><p>마우스는 패를 한 번 눌러 버립니다. 터치는 한 번 눌러 고르고 한 번 더 눌러 버립니다. 키보드는 좌우 화살표로 고르고 Enter로 버리며, Esc는 패스입니다.</p><h3>이 게임의 규칙</h3><p>25,000점으로 시작해 30,000점을 기준으로 정산합니다. 적도라는 무늬마다 1장이고, 울어도 탕야오가 됩니다. 한 패에 여러 명이 론할 수 있습니다. 점수가 0점 아래로 내려가면 바로 끝나고, 마지막 국까지 30,000점을 넘은 사람이 없으면 연장합니다. 순위 점수는 +20, +10, -10, -20이며 1위가 20을 더 받습니다. 책임지불은 적용하지 않습니다.</p><h3>역</h3><table>${YAKU.map(y => `<tr><td>${y[0]}</td><td>${y[1]}</td><td>${y[2]}</td></tr>`).join('')}</table>`;
 settings(); mx = innerWidth / 2; my = innerHeight / 2;
 Promise.all([['700 80px "Zen Maru Gothic"', '萬發'], ['400 80px "Jua"', '동1'], ['600 40px "IBM Plex Sans KR"', '국1'], ['400 40px "IBM Plex Sans KR"', '국1']].map(a => document.fonts.load(...a))).finally(() => { apply(); home(); let q; addEventListener('resize', () => { clearTimeout(q); q = setTimeout(layout, 80); }); requestAnimationFrame(frame); });
-window.jagae = { start, sync, board, cfg, E, stage: st, get round() { return round; }, get pend() { return pend; }, done, act: () => [...$('act').children] };
+window.jagae = { snd, start, sync, board, cfg, E, stage: st, get round() { return round; }, get pend() { return pend; }, done, act: () => [...$('act').children] };
 }

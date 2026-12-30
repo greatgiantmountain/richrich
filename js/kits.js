@@ -1,4 +1,4 @@
-/* 차분한 소리 시안 네 벌. 각 벌은 sound.js의 synth와 같은 이름의 함수를 갖고, 얼마나 자주 울릴지(gap)와 크기까지 함께 정한다. */
+/* 차분한 소리 네 벌. 게임은 나무결(wood)을 쓰고 나머지는 시안 페이지에만 있다. 각 벌은 sound.js의 synth와 같은 이름의 함수를 갖고, 얼마나 자주 울릴지(gap)와 크기까지 함께 정한다. */
 (function (root) {
 'use strict';
 const { modes, noise, finish, buf, hz, deg, SR, TAU, reseed, rnd } = typeof module !== 'undefined' ? require('./sound.js').util : root.Sound.util;

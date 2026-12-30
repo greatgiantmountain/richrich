@@ -248,7 +248,7 @@ class Sound {
   }
   apply() {
     if (!this.ctx) return; const { cfg, ctx } = this;
-    for (const k in this.bus) this.bus[k].gain.setTargetAtTime(cfg.mute ? 0 : (cfg[k] / 100) ** 1.6 * (k === 'music' ? 0.35 : 1.25), ctx.currentTime, 0.03);
+    for (const k in this.bus) this.bus[k].gain.setTargetAtTime(cfg.mute ? 0 : (cfg[k] / 100) ** 1.6 * (k === 'music' ? (this.kit ? 0.2 : 0.35) : 1.25), ctx.currentTime, 0.03);
   }
   /* 게임이 끊기지 않게 조금씩 미리 만든다 */
   warm() {
