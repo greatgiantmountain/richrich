@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>자개 리치</title>
+<meta name="claude:search" content="혼자 즐기는 4인 리치마작 게임. 가상 플레이어 세 명과 동풍전이나 반장전을 둔다. 자개를 박은 옻칠 상 위에서 광택 나는 패가 움직이고, 패가 부딪히는 소리와 패 34종의 고유한 소리가 난다. 일본식 마작, riichi mahjong.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="title">
+<canvas id="cv" aria-label="마작 테이블"></canvas>
+<div id="hud">
+  <div id="mid"><div id="round"></div><div id="left"></div><div class="sc" id="s0"></div><div class="sc" id="s1"></div><div class="sc" id="s2"></div><div class="sc" id="s3"></div></div>
+  <div id="seats"></div>
+  <div id="splash" aria-hidden="true"></div>
+  <div id="info"></div>
+  <div id="act"></div>
+  <div id="auto"><button type="button" id="aWin" aria-pressed="false">자동 화료</button><button type="button" id="aCall" aria-pressed="false">울지 않기</button></div>
+</div>
+<nav id="menu"><button type="button" id="bHome" class="g">처음으로</button><button type="button" id="bSet">설정</button></nav>
+<main id="home">
+  <h1>자개 리치</h1>
+  <p>가상 플레이어 셋과 두는 리치마작</p>
+  <div class="row"><button type="button" id="go4" class="main">동풍전 시작</button><button type="button" id="go8" class="main">반장전 시작</button></div>
+  <button type="button" id="goOn" hidden></button>
+  <div class="row"><button type="button" id="bBook">패 소리 듣기</button><button type="button" id="bGuide">규칙과 역</button></div>
+</main>
+<section id="res" hidden aria-live="polite"></section>
+<dialog id="dSet"><h2>설정</h2><div id="setBody"></div><button type="button" class="main close">닫기</button></dialog>
+<dialog id="dBook"><h2>패 소리 듣기</h2><p>만은 가야금, 통은 유리 종, 삭은 대나무, 바람패는 대금, 삼원패는 놋그릇과 옥 풍경과 북입니다. 설정에서 오르골 음색으로 바꿀 수 있습니다.</p><div id="book"></div><button type="button" class="main close">닫기</button></dialog>
+<dialog id="dGuide"><h2>규칙과 역</h2><div id="guide"></div><button type="button" class="main close">닫기</button></dialog>
+<div id="live" aria-live="polite"></div>
+<noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/faces.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
