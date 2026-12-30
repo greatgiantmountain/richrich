@@ -34,8 +34,34 @@ function discardWhy(r, p, x) {
   }
   return `이 패를 버려야 도움이 되는 패가 가장 많이 남아요. ${left(x.s)}`;
 }
+/* 지금 노릴 만한 역. hand는 버린 뒤의 손, melds는 운 묶음. [이름, 판수, 남은 조건, 완성까지 필요한 장수] */
+const UNIT = ['만', '통', '삭'], runs = (c, l) => l.filter(t => !c[t]);
+function targets(r, p, hand, melds, riichi) {
+  const c = countOf(hand), n = melds.length, open = melds.some(m => m.type !== 'ankan'), all = countOf(hand.concat(...melds.map(m => m.tiles))), sc = seen(r, p), base = (n ? normalShanten(c, n) : shanten(c, 0)) + 1, out = [];
+  if (base === 1) { // 텐파이: 실제로 이겼을 때 붙는 역을 그대로 센다
+    const P = r.pl[p], old = [P.hand, P.melds, P.riichi]; [P.hand, P.melds] = [hand, melds]; if (riichi) P.riichi = 1; const w = waits(c, n), l = w.map(t => { const v = r.score(p, t * 4 + 1, false); return v ? v.yaku.filter(y => !/도라/.test(y[0])) : []; }); [P.hand, P.melds, P.riichi] = old;
+    const names = new Map(); l.forEach((ys, i) => ys.forEach(y => { const e = names.get(y[0]) || { h: y[1], w: [] }; e.w.push(w[i]); names.set(y[0], e); }));
+    names.forEach((e, k) => out.push([k, e.h, e.w.length === w.length ? '완성되면 붙어요' : e.w.map(t => NAMES[t]).join(', ') + '일 때', 1]));
+    if (!open && !riichi && !out.length) out.push(['리치', 1, '리치를 걸면 역이 생겨요', 1]); return out.sort((a, b) => b[1] - a[1]).slice(0, 4);
+  }
+  const add = (name, han, cond, d) => { if (d <= base + 1 && d <= 6) out.push([name, han, cond, d]); }, cnt = f => c.reduce((a, k, t) => a + (f(t) ? k : 0), 0), only = f => normalShanten(c.map((k, t) => f(t) ? k : 0), n) + 1, fits = f => melds.every(m => m.tiles.every(i => f(tt(i))));
+  if (!open) add('리치', 1, `울지 않고 ${base - 1}장 더 모으면 텐파이`, base);
+  if (fits(SIMPLE)) { const k = cnt(t => !SIMPLE(t)); add('탕야오', 1, k ? `1, 9, 글자패 ${k}장 버리기` : '1, 9, 글자패를 넣지 않기', only(SIMPLE)); }
+  for (let t = 27; t < 34; t++) if (isYakuhai(r, p, t)) { const h = t === r.wind && t === r.seatWind(p) ? 2 : 1, nm = (t >= 31 ? '역패 ' : h > 1 ? '자풍·장풍 ' : t === r.wind ? '장풍 ' : '자풍 ') + NAMES[t]; if (all[t] >= 3) add(nm, h, '이미 모았어요', base); else if (all[t] === 2 && sc[t] < 4) add(nm, h, `${NAMES[t]} 한 장 더`, base); }
+  for (let s = 0; s < 3; s++) { const own = t => t >= s * 9 && t < s * 9 + 9, half = t => own(t) || t >= 27; if (fits(own) && !cnt(t => t >= 27)) { const k = cnt(t => !own(t)); add('청일색', open ? 5 : 6, k ? `${UNIT[s]}이 아닌 패 ${k}장 바꾸기` : `${UNIT[s]}만 모으기`, only(own)); } else if (fits(half)) { const k = cnt(t => !half(t)); add('혼일색', open ? 2 : 3, k ? `${UNIT[s]}과 글자패 말고 ${k}장 버리기` : `${UNIT[s]}과 글자패만 모으기`, only(half)); } }
+  if (melds.every(m => m.type !== 'chi')) { const T = n + c.filter(k => k >= 3).length, D = c.filter(k => k === 2).length; if (T + D >= 4) add('또이또이', 2, `똑같은 셋 ${Math.max(0, 4 - T)}개 더`, 9 - 2 * T - Math.min(D, 5 - T)); }
+  if (!n) { const D = c.filter(k => k >= 2).length, K = c.filter(k => k).length; if (D >= 4) add('치또이쯔', 2, `짝 ${7 - D}개 더`, 7 - D + Math.max(0, 7 - K)); }
+  const line = (name, ls) => { let b = null; for (const l of ls) { const m = runs(all, l); if (m.length && m.length <= 2 && m.every(t => sc[t] < 4) && melds.every(x => x.type !== 'chi' || l.includes(tt(x.tiles[0]))) && (!b || m.length < b.length)) b = m; else if (!m.length) b = b || []; } if (b) add(name, open ? 1 : 2, b.length ? b.map(t => NAMES[t]).join(', ') + ' 모으기' : '이 모양 지키기', Math.max(base, b.length)); };
+  line('일기통관', [0, 9, 18].map(o => [...Array(9).keys()].map(i => o + i))); line('삼색동순', [...Array(7).keys()].map(i => [0, 9, 18].flatMap(o => [o + i, o + i + 1, o + i + 2])));
+  if (!n) { const y = c.map((k, t) => !SIMPLE(t) ? k : 0), K = y.filter(k => k).length, d = 14 - K - (y.some(k => k > 1) ? 1 : 0); if (d <= 4) add('국사무쌍', 13, `1, 9, 글자패를 ${13 - K}종류 더`, d); }
+  { const g = [31, 32, 33].map(t => Math.min(3, all[t])), s = g[0] + g[1] + g[2]; if (s >= 7 && g.every(k => k)) add('대삼원', 13, '백, 발, 중 ' + (9 - s) + '장 더', Math.max(base, 9 - s)); }
+  return out.sort((a, b) => a[3] - b[3] || b[1] - a[1]).slice(0, 3);
+}
 const Coach = {
-  async turn(r, p, o) {
+  targets,
+  async turn(r, p, o) { const v = await Coach.pick(r, p, o), P = r.pl[p]; const run = v.best && v.best.th.length && (v.best.s > v.best.min || v.best.min >= 2); /* 지킬 때는 역 이야기를 하지 않는다 */ if ((v.a === 'discard' && !P.riichi && !run) || v.a === 'riichi') v.aim = targets(r, p, P.hand.filter(i => i !== v.id), P.melds, v.a === 'riichi'); return v; },
+  async react(r, p, o) { const v = await Coach.answer(r, p, o), P = r.pl[p]; if (v.a === 'pon' || v.a === 'chi') v.aim = targets(r, p, P.hand.filter(i => !v.ids.includes(i)), P.melds.concat({ type: v.a, tiles: v.ids.concat(o.tile), from: o.from, called: o.tile })); return v; },
+  async pick(r, p, o) {
     const v = await ai.turn(r, p, o), P = r.pl[p], c = countOf(P.hand), n = P.melds.length;
     if (v.a === 'tsumo') return { ...v, key: 'tsumo', title: '쯔모로 이겨요', why: '손이 완성됐고 역도 있어요. 버튼을 누르면 화료예요.' };
     if (v.a === 'kyuushu') return { ...v, key: 'kyuushu', title: '이번 판은 다시 시작해요', why: '1, 9, 글자패가 아홉 종류나 돼서 손이 아주 나빠요. 이럴 때는 판을 무효로 할 수 있어요.' };
@@ -55,7 +81,7 @@ const Coach = {
     if (x.s < best.s || x.u >= best.u * 0.85) return `${eun(x.t).slice(0, -1)}도 괜찮은 선택이에요.`;
     return `도움이 되는 패가 ${best.u}장에서 ${x.u}장으로 줄어요.`;
   },
-  async react(r, p, o) {
+  async answer(r, p, o) {
     const v = await ai.react(r, p, o), P = r.pl[p], t = tt(o.tile), n = P.melds.length, c = countOf(P.hand), men = r.isMen(p), th = threats(r, p);
     if (v.a === 'ron') return { ...v, key: 'ron', title: '론으로 이겨요', why: `${eun(t)} 기다리던 패예요. 버튼을 누르면 화료예요.` };
     const plan = (a, ids) => { const cc = c.slice(); ids.forEach(i => cc[tt(i)]--); const m = P.melds.concat({ type: a, tiles: ids.concat(o.tile) }); return { ...bestPlan(r, p, m, cc), raw: normalShanten(cc, n + 1) }; };
