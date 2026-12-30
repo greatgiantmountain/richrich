@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>셔벗 리치</title>
-<meta name="claude:search" content="혼자 즐기는 4인 리치마작 게임. 가상 플레이어 세 명과 동풍전이나 반장전을 둔다. 연보라 파스텔 상에 앉은 1인칭 시점으로, 세워진 둥근 패를 골라 버린다. 패가 부딪히는 소리와 패 34종의 고유한 소리가 난다. 일본식 마작, riichi mahjong.">
+<meta name="claude:search" content="혼자 즐기는 4인 리치마작 게임. 처음 배우는 사람을 위한 튜토리얼이 있다. 가상 플레이어 세 명과 동풍전이나 반장전을 둔다. 리치 과일 색의 상에 앉은 1인칭 시점으로, 세워진 둥근 패를 골라 버린다. 패가 부딪히는 소리와 패 34종의 고유한 소리가 난다. 일본식 마작, riichi mahjong.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="game.css">
@@ -15,6 +15,7 @@
   <div id="splash" aria-hidden="true"></div>
   <div id="info"></div>
   <div id="act"></div>
+  <div id="coach" role="status"></div>
   <div id="auto"><button type="button" id="aWin" aria-pressed="false">자동 화료</button><button type="button" id="aCall" aria-pressed="false">울지 않기</button></div>
 </div>
 <nav id="menu"><button type="button" id="bHome" class="g">처음으로</button><button type="button" id="bSet">설정</button></nav>
@@ -23,12 +24,14 @@
   <p>가상 플레이어 셋과 두는 리치마작</p>
   <div class="row"><button type="button" id="go4" class="main">동풍전 시작</button><button type="button" id="go8" class="main">반장전 시작</button></div>
   <button type="button" id="goOn" hidden></button>
+  <button type="button" id="bLearn" class="one">마작이 처음이라면, 배우기</button>
   <div class="row"><button type="button" id="bBook">패 소리 듣기</button><button type="button" id="bGuide">규칙과 역</button></div>
 </main>
 <section id="res" hidden aria-live="polite"></section>
 <dialog id="dSet"><h2>설정</h2><div id="setBody"></div><button type="button" class="main close">닫기</button></dialog>
 <dialog id="dBook"><h2>패 소리 듣기</h2><p>부드러운 나무 건반 소리입니다. 만은 낮은 한 음, 통은 위로 이어지는 두 음, 삭은 아래로 짧게 끊는 두 음입니다. 바람패는 두 음이 함께 울리고, 삼원패는 저마다 다른 화음입니다.</p><div id="book"></div><button type="button" class="main close">닫기</button></dialog>
 <dialog id="dGuide"><h2>규칙과 역</h2><div id="guide"></div><button type="button" class="main close">닫기</button></dialog>
+<dialog id="dTut" aria-label="마작 배우기"><div id="tTop"><progress id="tPr" aria-label="진도"></progress><button type="button" id="tX">나가기</button></div><div id="tBody"></div><div id="tFoot"><button type="button" id="tP">이전</button><button type="button" id="tN" class="main">다음</button></div></dialog>
 <div id="live" aria-live="polite"></div>
 <noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
 <script src="js/engine.js"></script>
@@ -37,6 +40,7 @@
 <script src="js/kits.js"></script>
 <script src="js/faces.js"></script>
 <script src="js/stage.js"></script>
+<script src="js/tutor.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

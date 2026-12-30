@@ -42,7 +42,7 @@ void main(){ if(W.y<-.01) discard; vec3 n=normalize(N), v=normalize(eye-W); floa
   if(P.z>${(TD / 2 - .02).toFixed(3)}&&KK.x>=0.){ vec2 u=vec2(P.x/.90,-P.y/1.20)+.5; if(all(greaterThan(u,vec2(.004)))&&all(lessThan(u,vec2(.996)))){ vec2 c=vec2(mod(KK.x,8.),floor(KK.x/8.)); vec2 q=(c+u)/vec2(8.,5.); vec2 dx=dFdx(P.xy)*vec2(1./.9,-1./1.2)/vec2(8.,5.), dy=dFdy(P.xy)*vec2(1./.9,-1./1.2)/vec2(8.,5.); vec4 t=textureGrad(atlas,q,dx*.7,dy*.7); cut=t.a; if(t.a>.001) alb=mix(alb,pow(t.rgb/t.a,vec3(2.2)),t.a);
     vec2 s=vec2(1.5/2048.,1.5/1700.); float gx=textureGrad(atlas,q+vec2(s.x,0),dx,dy).a-textureGrad(atlas,q-vec2(s.x,0),dx,dy).a, gy=textureGrad(atlas,q+vec2(0,s.y),dx,dy).a-textureGrad(atlas,q-vec2(0,s.y),dx,dy).a; n=normalize(n+(X*gx-Y*gy)*.35*(1.-low)); } } }
  else { alb=stick; alb=mix(alb,back,1.-smoothstep(.8,1.,length(vec2(P.x,P.z))/.075)); }
- if(KK.z<0.) alb*=1.+KK.z*.42; if(KK.w>0.) alb=mix(alb,alb*vec3(.52,.62,1.),KK.w); if(KK.w<0.) alb=mix(alb,alb*vec3(1.,.80,.36),-KK.w);
+ if(KK.z<0.) alb*=1.+KK.z*.42; if(KK.w>0.) alb=mix(alb,alb*vec3(.62,.90,.60),KK.w); if(KK.w<0.) alb=mix(alb,alb*vec3(1.,.80,.36),-KK.w);
  float s=low>.5?1.:shadow(W,n,.0032), nl=dot(n,L), df=max(0.,nl*.85+.15);
  float ao=mix(.68,1.,smoothstep(-.05,.75,W.y)); ao=mix(1.,ao,.55+.45*max(0.,-n.y+.4)); float oc=occl(W.xz+n.xz*.55,2.5); ao*=1.-.42*oc*(1.-clamp(W.y/1.5,0.,1.))*(1.-max(0.,n.y));
  vec3 am=mix(vec3(.72),vec3(1.),n.y*.5+.5)*amb*.62; vec3 c=alb*(am*ao+keyC*keyI*df*mix(.25,1.,s)+.34*max(0.,n.z)*(1.-max(0.,n.y))*(.4+.6*amb));

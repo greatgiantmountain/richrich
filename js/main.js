@@ -9,12 +9,12 @@ let st; try { st = new Stage3($('cv')); } catch (e) { console.error(e); $('home'
 
 /* ---------- 등장인물 ---------- */
 const head = (bg, inner) => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${inner}</svg>`;
-const eyes = (y, d, r = 5, c = '#3b3560') => [50 - d, 50 + d].map(x => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const eyes = (y, d, r = 5, c = '#45231f') => [50 - d, 50 + d].map(x => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
 const WHO = [
-  { name: '나', tag: '', svg: head('#ffdcd2', `<path d="M18 22L42 40L22 60ZM82 22L58 40L78 60Z" fill="#f2946c" stroke="#f2946c" stroke-width="6" stroke-linejoin="round"/><path d="M50 32C76 32 88 50 82 63C76 78 60 90 50 91C40 90 24 78 18 63C12 50 24 32 50 32Z" fill="#f8a47e"/><path d="M50 91C40 90 24 78 18 63C34 59 44 67 50 78C56 67 66 59 82 63C76 78 60 90 50 91Z" fill="#fffaf6"/>${eyes(58, 15)}<ellipse cx="50" cy="83" rx="6" ry="4.5" fill="#3b3560"/>`) },
+  { name: '나', tag: '', svg: head('#ffdcd2', `<path d="M18 22L42 40L22 60ZM82 22L58 40L78 60Z" fill="#f2946c" stroke="#f2946c" stroke-width="6" stroke-linejoin="round"/><path d="M50 32C76 32 88 50 82 63C76 78 60 90 50 91C40 90 24 78 18 63C12 50 24 32 50 32Z" fill="#f8a47e"/><path d="M50 91C40 90 24 78 18 63C34 59 44 67 50 78C56 67 66 59 82 63C76 78 60 90 50 91Z" fill="#fffaf6"/>${eyes(58, 15)}<ellipse cx="50" cy="83" rx="6" ry="4.5" fill="#45231f"/>`) },
   { name: '범이', tag: '공격형', style: 'attack', svg: head('#ffedb8', `<circle cx="25" cy="33" r="12" fill="#f6b84f"/><circle cx="75" cy="33" r="12" fill="#f6b84f"/><ellipse cx="50" cy="60" rx="35" ry="31" fill="#fcc968"/><path d="M50 32V44M38 35V43M62 35V43M19 58H27M81 58H73M21 69H28M79 69H72" stroke="#a9653a" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="74" rx="17" ry="12" fill="#fffaf0"/>${eyes(58, 15)}<path d="M45 69H55L50 75Z" fill="#ef6a6a" stroke="#ef6a6a" stroke-width="3" stroke-linejoin="round"/>`) },
-  { name: '달토', tag: '균형형', style: 'balance', svg: head('#d3d8fb', `<ellipse cx="37" cy="29" rx="9" ry="22" fill="#fff"/><ellipse cx="63" cy="29" rx="9" ry="22" fill="#fff"/><ellipse cx="37" cy="30" rx="4" ry="14" fill="#ffc3c6"/><ellipse cx="63" cy="30" rx="4" ry="14" fill="#ffc3c6"/><ellipse cx="50" cy="65" rx="31" ry="26" fill="#fff"/>${eyes(62, 14)}<circle cx="29" cy="72" r="5.5" fill="#ffc3c6"/><circle cx="71" cy="72" r="5.5" fill="#ffc3c6"/><path d="M46 71H54L50 75Z" fill="#ef6a6a" stroke="#ef6a6a" stroke-width="3" stroke-linejoin="round"/>`) },
-  { name: '부엉', tag: '수비형', style: 'guard', svg: head('#c5ece1', `<path d="M23 24L42 40L26 54ZM77 24L58 40L74 54Z" fill="#7b86c9" stroke="#7b86c9" stroke-width="6" stroke-linejoin="round"/><ellipse cx="50" cy="61" rx="33" ry="31" fill="#8f9bea"/><circle cx="36" cy="56" r="15" fill="#fff"/><circle cx="64" cy="56" r="15" fill="#fff"/>${eyes(56, 14, 7)}<path d="M45 68H55L50 76Z" fill="#fbbf57" stroke="#fbbf57" stroke-width="3" stroke-linejoin="round"/>`) }
+  { name: '달토', tag: '균형형', style: 'balance', svg: head('#fbd5d8', `<ellipse cx="37" cy="29" rx="9" ry="22" fill="#fff"/><ellipse cx="63" cy="29" rx="9" ry="22" fill="#fff"/><ellipse cx="37" cy="30" rx="4" ry="14" fill="#ffc3c6"/><ellipse cx="63" cy="30" rx="4" ry="14" fill="#ffc3c6"/><ellipse cx="50" cy="65" rx="31" ry="26" fill="#fff"/>${eyes(62, 14)}<circle cx="29" cy="72" r="5.5" fill="#ffc3c6"/><circle cx="71" cy="72" r="5.5" fill="#ffc3c6"/><path d="M46 71H54L50 75Z" fill="#ef6a6a" stroke="#ef6a6a" stroke-width="3" stroke-linejoin="round"/>`) },
+  { name: '부엉', tag: '수비형', style: 'guard', svg: head('#c5ece1', `<path d="M23 24L42 40L26 54ZM77 24L58 40L74 54Z" fill="#8a5a48" stroke="#8a5a48" stroke-width="6" stroke-linejoin="round"/><ellipse cx="50" cy="61" rx="33" ry="31" fill="#a87460"/><circle cx="36" cy="56" r="15" fill="#fff"/><circle cx="64" cy="56" r="15" fill="#fff"/>${eyes(56, 14, 7)}<path d="M45 68H55L50 76Z" fill="#fbbf57" stroke="#fbbf57" stroke-width="3" stroke-linejoin="round"/>`) }
 ];
 $('seats').innerHTML = WHO.map((w, i) => `<div class="seat" id="seat${i}">${w.svg}<span>${w.name}<small>${w.tag}</small></span></div>`).join('');
 
@@ -103,14 +103,14 @@ function physStep(dt, quiet) {
 }
 
 /* ---------- 매 프레임 ---------- */
-const CF = [[.94, .42, .42], [.18, .65, .56], [.36, .39, .77], [.56, .61, .92], [1, .79, .40], [1, 1, 1]];
+const CF = [[.89, .27, .36], [.26, .60, .35], [.54, .29, .24], [.95, .55, .62], [1, .79, .40], [1, 1, 1]];
 let parts = [], fx = [], shake = 0, zoom = 0, zoomTo = 0, last = 0, sticks = [], hov = -1, sel = -1, lastDiscard = -1, mx = 0, my = 0, ox = 0, oy = 0;
 /* 종잇조각이 튀어 올랐다가 상 위로 떨어진다 */
 const confetti = (q, n, v, s = .13) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, k = v * (.25 + Math.random() * .75); parts.push({ x: q.x, y: q.y + .3, z: q.z, vx: Math.cos(a) * k * .7, vy: k * (.7 + Math.random() * .8), vz: Math.sin(a) * k * .7, s: s * (.6 + Math.random() * .9), c: CF[(Math.random() * 6) | 0], r: Math.random() * 6, w: (Math.random() - .5) * 14, f: Math.random() * 6, round: Math.random() < .35, l: 1.6 + Math.random() * 1.4 }); } };
 const ring = (q, s, d = .5, c = CF[3], w = .07) => fx.push({ x: q.x, y: Math.max(.02, q.y - .3), z: q.z, s, d, c, w, t: 0 });
-let burst = null, slowMs = 16, tuned = 0, quality = 1;
+let burst = null, slowMs = 16, tuned = 0, quality = 1, idle = 0;
 function frame(ms) {
-  requestAnimationFrame(frame); const raw = ms - last, dt = Math.min(.04, raw / 1000 || .016), T = ms / 1000; last = ms; if (document.hidden) return;
+  requestAnimationFrame(frame); const raw = ms - last, dt = Math.min(.04, raw / 1000 || .016), T = ms / 1000; last = ms; idle = $('dTut').open ? idle + 1 : 0; if (document.hidden || idle > 20) return; // 수업 창이 떠 있으면 뒤의 상은 멈춰 둔다
   if (raw < 400) { slowMs += (raw - slowMs) * .04; if (slowMs > 30 && ms - tuned > 2500 && quality * Math.min(2, devicePixelRatio || 1) >= 1) { quality *= .75; tuned = ms; slowMs = 16; st.resize(W, H, Math.min(2, devicePixelRatio || 1) * quality); } } // 느린 기기에서는 해상도를 낮춰 부드러움을 지킨다
   const m = RM ? 0 : 1; ox += (m * (mx / W * 2 - 1) - ox) * .05; oy += (m * -(my / H * 2 - 1) - oy) * .05; zoom += (zoomTo - zoom) * .06; shake *= Math.exp(-dt * 8); st.camera(ox + m * (Math.random() - .5) * shake * .05, oy + m * (Math.random() - .5) * shake * .05, m * zoom);
   ptr.vx *= .85; ptr.vz *= .85; if (phys) physStep(dt); const game = mode === 'game' && round;
@@ -139,7 +139,7 @@ function decal(hole) { // 상 가운데의 점수판. hole이면 패가 드나�
   const r = round, g = dcv.getContext('2d'), u = 1024 / 6.8, D = Faces.LOOK, sc = r && (r.shown || r.g.scores), key = !r || (!hole && !r.showMid) ? 'none' : hole ? 'hole' : [sc, r.cur, r.left, r.honba, r.g.kyotaku, r.g.kyoku].join(); if (key === dkey) return; dkey = key;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1024, 1024); if (key !== 'none') {
     g.translate(512, 512); g.textAlign = 'center'; g.textBaseline = 'middle'; g.beginPath(); g.roundRect(-3.05 * u, -3.05 * u, 6.1 * u, 6.1 * u, .55 * u);
-    if (hole) { const l = g.createLinearGradient(0, -3 * u, 0, 3 * u); l.addColorStop(0, '#6470c4'); l.addColorStop(1, '#a3adf0'); g.fillStyle = l; g.fill(); }
+    if (hole) { const l = g.createLinearGradient(0, -3 * u, 0, 3 * u); l.addColorStop(0, '#a93449'); l.addColorStop(1, '#f2a0aa'); g.fillStyle = l; g.fill(); }
     else {
       g.strokeStyle = D.line; g.globalAlpha = .28; g.lineWidth = 5; g.stroke(); g.globalAlpha = 1;
       for (let p = 0; p < 4; p++) { g.save(); g.rotate(-p * Q); const y = (p ? 2.4 : 2.02) * u; if (p === r.cur) { g.fillStyle = D.a; g.beginPath(); g.roundRect(-.75 * u, 2.98 * u, 1.5 * u, .14 * u, .07 * u); g.fill(); } g.fillStyle = D.text; g.font = `600 ${.6 * u}px "IBM Plex Sans KR"`; g.fillText(sc[p].toLocaleString(), .35 * u, y); g.fillStyle = p === r.dealer ? D.a : D.text; g.font = `400 ${.58 * u}px "Jua"`; g.fillText(Riichi.WIND[r.seatWind(p) - 27], -1.25 * u, y); g.restore(); }
@@ -148,13 +148,13 @@ function decal(hole) { // 상 가운데의 점수판. hole이면 패가 드나�
   } st.setDecal(dcv);
 }
 function board() { const r = round; decal(!!r.hole); for (let p = 0; p < 4; p++) $('seat' + p).classList.toggle('on', p === r.cur); }
-const img = id => `<img src="${Faces.url(id < 0 ? -1 : Faces.cellOf(id), cfg.help)}" alt="${id < 0 ? '뒷면' : (isRed(id) ? '적' : '') + Faces.NAMES[id >> 2]}">`;
+const img = id => `<img src="${Faces.url(id < 0 ? -1 : Faces.cellOf(id), helpOn)}" alt="${id < 0 ? '뒷면' : (isRed(id) ? '적' : '') + Faces.NAMES[id >> 2]}">`;
 
 /* ---------- 엔진이 부르는 연출 ---------- */
 const landRiver = (vol, tone) => e => { snd.clack(vol, pan(e.x)); snd.tile(e.id, tone, pan(e.x), .012); ring(e, 1.7, .4); shake = Math.max(shake, vol); for (const o of E) if (o !== e && o.zone === 'river' && !o.tw && Math.hypot(o.x - e.x, o.z - e.z) < 1.8) o.hop = .05; };
 const view = {
   async start(r) {
-    round = r; r.showMid = r.showDora = r.hole = false; sticks = []; lastDiscard = -1; hintId = -1; zoomTo = 0; info(); store('jagae.save', { kyoku: r.g.kyoku, honba: r.g.honba, kyotaku: r.g.kyotaku, scores: r.g.scores, length: r.g.length }); board();
+    round = r; r.showMid = r.showDora = r.hole = false; sticks = []; lastDiscard = -1; hintId = -1; zoomTo = 0; info(); if (!r.g.learn) store('jagae.save', { kyoku: r.g.kyoku, honba: r.g.honba, kyotaku: r.g.kyotaku, scores: r.g.scores, length: r.g.length }); board();
     if (!RM) {
       const s = .84, R = 7.5; E.forEach(e => { if (!e.vis) Object.assign(e, { x: 0, y: -.6, z: 0, s: .7, rx: Q }); e.vis = 1; e.zone = 'mix'; e.to = { x: (Math.random() - .5) * R * 1.8, y: TD / 2 * s, z: (Math.random() - .5) * R * 1.8, rx: e.rx > 0 ? Q : Q, ry: e.ry + (Math.random() - .5) * 2, rz: 0, s }; const a = {}; for (const k of KEYS) a[k] = e[k]; e.tw = { a, t: -Math.random() * .16, dur: .38, arc: 1.4 }; });
       snd.slide(.8); for (let i = 0; i < 14; i++) snd.tick(.4, Math.random() - .5, .2 + Math.random() * .3); await sleep(560);
@@ -208,7 +208,7 @@ function panel(r, res, w, before, lastOne, end) {
     <div class="pt"><small>${ev.yakuman ? '' : `${ev.han}판 ${ev.fu}부 `}${ev.rank}</small>${w.points.toLocaleString()}점</div>`;
     ev.yaku.forEach((_, i) => snd.play('count', undefined, { delay: i * 0.11, rate: 1 + i * 0.06 }));
   } else h = `<h2>${res.reason}</h2><div>${res.type === 'abort' ? '이번 국은 무효로 하고 본장을 쌓아 다시 시작합니다.' : res.nagashi.length ? res.nagashi.map(p => WHO[p].name).join(', ') + ' 유국만관' : res.tenpai.length ? '텐파이: ' + res.tenpai.map(p => WHO[p].name).join(', ') : '아무도 텐파이하지 못했습니다.'}</div>`;
-  h += `<div class="sco">${[0, 1, 2, 3].map(p => `<div>${WHO[p].svg}<b>${WHO[p].name}</b><span data-p="${p}">${before[p].toLocaleString()}</span><span class="${dl[p] > 0 ? 'up' : 'dn'}">${dl[p] ? (dl[p] > 0 ? '+' : '') + dl[p].toLocaleString() : ''}</span></div>`).join('')}</div><div class="foot"><button type="button" class="main" id="rN">${!lastOne ? '다음 화료' : end ? '최종 결과' : '다음 국'}</button></div>`;
+  h += `<div class="sco">${[0, 1, 2, 3].map(p => `<div>${WHO[p].svg}<b>${WHO[p].name}</b><span data-p="${p}">${before[p].toLocaleString()}</span><span class="${dl[p] > 0 ? 'up' : 'dn'}">${dl[p] ? (dl[p] > 0 ? '+' : '') + dl[p].toLocaleString() : ''}</span></div>`).join('')}</div><div class="foot"><button type="button" class="main" id="rN">${r.g.learn ? '연습 마치기' : !lastOne ? '다음 화료' : end ? '최종 결과' : '다음 국'}</button></div>`;
   R.innerHTML = h; R.hidden = false; R.scrollTop = 0;
   const g0 = gen, t0 = performance.now() + (w ? w.ev.yaku.length * 110 + 200 : 250); let lt = 0;
   (function roll(t) { if (R.hidden || g0 !== gen) return; const k = Math.min(1, Math.max(0, (t - t0) / 700)); R.querySelectorAll('[data-p]').forEach(s => { const p = +s.dataset.p; s.textContent = (Math.round((before[p] + dl[p] * eOut(k)) / 100) * 100).toLocaleString(); }); if (k > 0 && k < 1 && t - lt > 55) { lt = t; snd.play('count', undefined, { vol: 0.4, rate: 0.9 + k * 0.5 }); } if (k < 1) requestAnimationFrame(roll); })(performance.now());
@@ -268,18 +268,19 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- 시작, 끝, 메뉴 ---------- */
-let autoWin = false, noCall = false, game = null;
+let autoWin = false, noCall = false, game = null, helpOn = cfg.help;
+const look = h => { if (h !== helpOn) { helpOn = h; st.setLook(Faces.LOOK, Faces.atlas(h)); } };
 $('aWin').onclick = () => { autoWin = !autoWin; $('aWin').setAttribute('aria-pressed', autoWin); snd.fx('button'); }; $('aCall').onclick = () => { noCall = !noCall; $('aCall').setAttribute('aria-pressed', noCall); snd.fx('button'); };
 const never = new Promise(() => {}), guard = (o, g) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : async (...a) => { if (g !== gen) return never; const v = await t[k](...a); return g === gen ? v : never; } });
 function slow(ai) { return { async turn(r, p, o) { const t = performance.now(), v = await ai.turn(r, p, o); await sleep(Math.max(0, sp(r.pl[p].riichi ? 260 : 330 + Math.random() * 420) - (performance.now() - t))); return v; }, react: (r, p, o) => ai.react(r, p, o) }; }
 function start(length, saved, opt = {}) {
-  const g = ++gen; snd.unlock(); pend = null; act([]); $('res').hidden = true; mode = 'game'; body.classList.remove('title'); phys = null; round = null; view.shuffled = false; layout();
-  game = new Game({ length, saved, view: guard(view, g), agents: [guard(human, g), ...WHO.slice(1).map(w => guard(slow(new AI(w.style)), g))], ...opt }); game.run().catch(e => { if (g === gen) { console.error(e); splash('오류가 났습니다', null, 'soft'); } });
+  const g = ++gen; snd.unlock(); pend = null; act([]); $('res').hidden = true; mode = 'game'; body.className = opt.learn ? 'learn' : ''; phys = null; round = null; view.shuffled = false; look(cfg.help || !!opt.learn); layout(); if (opt.learn) { autoWin = noCall = false; for (const b of ['aWin', 'aCall']) $(b).setAttribute('aria-pressed', false); }
+  game = new Game({ length, saved, nextWall: opt.nextWall, view: guard(opt.view ? Object.assign(Object.create(view), opt.view) : view, g), agents: (opt.agents || [human, ...WHO.slice(1).map(w => slow(new AI(w.style)))]).map(a => guard(a, g)) }); game.learn = !!opt.learn; game.run().catch(e => { if (g === gen) { console.error(e); splash('오류가 났습니다', null, 'soft'); } });
 }
-function home() { gen++; snd.fx('button'); pend = null; act([]); round = null; $('res').hidden = true; mode = 'title'; body.className = 'title'; sticks = []; zoomTo = 0; parts = []; decal(); const s = load('jagae.save', null), b = $('goOn'); b.hidden = !s; if (s) b.textContent = `이어하기 (${Riichi.WIND[((s.kyoku / 4) | 0) % 4]} ${s.kyoku % 4 + 1}국부터)`; layout(); }
+function home() { gen++; snd.fx('button'); pend = null; act([]); round = null; $('res').hidden = true; mode = 'title'; body.className = 'title'; look(cfg.help); sticks = []; zoomTo = 0; parts = []; decal(); const s = load('jagae.save', null), b = $('goOn'); b.hidden = !s; if (s) b.textContent = `이어하기 (${Riichi.WIND[((s.kyoku / 4) | 0) % 4]} ${s.kyoku % 4 + 1}국부터)`; layout(); }
 $('go4').onclick = () => { start(4); snd.fx('button'); }; $('go8').onclick = () => { start(8); snd.fx('button'); }; $('goOn').onclick = () => { const s = load('jagae.save', null); if (s) start(s.length, s); }; $('bHome').onclick = home;
 for (const [b, d] of [['bSet', 'dSet'], ['bBook', 'dBook'], ['bGuide', 'dGuide']]) $(b).onclick = () => { snd.unlock(); snd.fx('button'); if (d === 'dBook') $('book').innerHTML = Faces.NAMES.map((n, i) => `<button type="button" data-t="${i}">${img(i * 4 + 1)}</button>`).join(''); $(d).showModal(); };
-document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onclick = () => { snd.fx('button'); d.close(); }; });
+document.querySelectorAll('dialog:not(#dTut)').forEach(d => { d.querySelector('.close').onclick = () => { snd.fx('button'); d.close(); }; });
 $('book').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; snd.unlock(); snd.clack(0.6); snd.tile(b.dataset.t * 4 + 1, 1, 0, 0.012); };
 function settings() {
   const pick = (k, t, o) => `<div class="o" role="group" aria-label="${t}">${t}<div>${o.map(([v, n]) => `<button type="button" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${cfg[k] === v}">${n}</button>`).join('')}</div></div>`, vol = (k, t) => `<label class="o">${t}<input type="range" id="v-${k}" data-k="${k}" min="0" max="100" value="${cfg[k]}"><output>${cfg[k]}</output></label>`;
@@ -288,11 +289,12 @@ function settings() {
 }
 $('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
 $('setBody').oninput = e => { const k = e.target.dataset.k; if (!k) return; cfg[k] = +e.target.value; e.target.nextElementSibling.value = cfg[k]; apply(k); }; $('setBody').onchange = e => { if (e.target.dataset.k === 'tone') snd.tile(41, 1); else if (e.target.dataset.k === 'hit') snd.clack(1); };
-function apply(k) { snd.apply(); if (!k || k === 'help') st.setLook(Faces.LOOK, Faces.atlas(cfg.help)); store('jagae.cfg', cfg); }
+function apply(k) { snd.apply(); if (!k || k === 'help') { helpOn = cfg.help; st.setLook(Faces.LOOK, Faces.atlas(helpOn)); } store('jagae.cfg', cfg); }
 const YAKU = [['리치', '1판', '울지 않고 텐파이를 선언'], ['일발', '1판', '리치 뒤 한 바퀴 안에 화료'], ['멘젠쯔모', '1판', '울지 않고 스스로 뽑아 화료'], ['핑후', '1판', '슌쯔 4개, 역패 아닌 머리, 양면 대기'], ['탕야오', '1판', '2부터 8까지만 사용'], ['역패', '1판', '백·발·중, 자풍, 장풍의 커쯔'], ['이페코', '1판', '같은 슌쯔 2개 (울면 무효)'], ['해저·하저·영상·창깡', '1판', '마지막 패, 깡 보충패, 가깡 패로 화료'],
   ['삼색동순', '2판 (울면 1)', '세 무늬의 같은 숫자 슌쯔'], ['일기통관', '2판 (울면 1)', '한 무늬 123 456 789'], ['찬타', '2판 (울면 1)', '모든 몸통에 1·9나 자패'], ['치또이쯔', '2판', '서로 다른 또이쯔 7개'], ['또이또이', '2판', '커쯔 4개'], ['산안커', '2판', '울지 않은 커쯔 3개'], ['삼색동각', '2판', '세 무늬의 같은 숫자 커쯔'], ['산깡쯔·소삼원·혼노두', '2판', '깡 3개 / 삼원패 둘과 머리 / 1·9와 자패만'],
   ['혼일색', '3판 (울면 2)', '한 무늬와 자패'], ['준찬타', '3판 (울면 2)', '모든 몸통에 1·9'], ['량페코', '3판', '이페코 2개'], ['청일색', '6판 (울면 5)', '한 무늬만'], ['역만', '', '국사무쌍, 스안커, 대삼원, 소사희, 대사희, 자일색, 녹일색, 청노두, 구련보등, 스깡쯔, 천화, 지화']];
 $('guide').innerHTML = `<p>패 14장으로 <b>몸통 4개와 머리 1개</b>를 만들면 화료입니다. 몸통은 이어지는 숫자 셋(슌쯔)이나 같은 패 셋(커쯔)이고, 역이 하나 이상 있어야 합니다.</p><h3>조작</h3><p>마우스는 패를 한 번 눌러 버립니다. 터치는 한 번 눌러 고르고 한 번 더 눌러 버립니다. 키보드는 좌우 화살표로 고르고 Enter로 버리며, Esc는 패스입니다.</p><h3>이 게임의 규칙</h3><p>25,000점으로 시작해 30,000점을 기준으로 정산합니다. 적도라는 무늬마다 1장이고, 울어도 탕야오가 됩니다. 한 패에 여러 명이 론할 수 있습니다. 점수가 0점 아래로 내려가면 바로 끝나고, 마지막 국까지 30,000점을 넘은 사람이 없으면 연장합니다. 순위 점수는 +20, +10, -10, -20이며 1위가 20을 더 받습니다. 책임지불은 적용하지 않습니다.</p><h3>역</h3><table>${YAKU.map(y => `<tr><td>${y[0]}</td><td>${y[1]}</td><td>${y[2]}</td></tr>`).join('')}</table>`;
+const tutor = makeTutor({ bright: () => { if (pend) pend.only = null; }, $, snd, human, view, sleep, start, home, load, store, numbers: () => { cfg.help = true; apply('help'); settings(); } }); $('bLearn').onclick = () => tutor.open();
 settings(); mx = innerWidth / 2; my = innerHeight / 2;
 Promise.all([['700 80px "Zen Maru Gothic"', '萬發'], ['400 80px "Jua"', '동1'], ['600 40px "IBM Plex Sans KR"', '국1'], ['400 40px "IBM Plex Sans KR"', '국1']].map(a => document.fonts.load(...a))).finally(() => { apply(); home(); let q; addEventListener('resize', () => { clearTimeout(q); q = setTimeout(layout, 80); }); requestAnimationFrame(frame); });
 window.jagae = { snd, start, sync, board, cfg, E, stage: st, get round() { return round; }, get pend() { return pend; }, done, act: () => [...$('act').children] };

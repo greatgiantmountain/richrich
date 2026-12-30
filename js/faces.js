@@ -1,7 +1,7 @@
-/* 셔벗 스타일의 색과 패 그림. 전통 도안(개수, 배열, 글자)은 그대로 두고 둥근 도형으로 그린다 */
+/* 리치 과일 색(붉은 껍질, 뽀얀 과육, 갈색 씨, 초록 잎)과 패 그림. 전통 도안(개수, 배열, 글자)은 그대로 두고 둥근 도형으로 그린다 */
 (function (root) {
 'use strict';
-const LOOK = { ink: '#4a4f8f', a: '#ef6a6a', b: '#2fa58e', c: '#5b63c4', body: '#fffcf8', back: '#8f9bea', table: '#dcd9f2', far: '#eeeafb', stick: '#fffcf8', line: '#5b63c4', text: '#4a4f8f',
+const LOOK = { ink: '#5c2e2c', a: '#e2455d', b: '#43985a', c: '#8a4a3c', body: '#fffaf6', back: '#e8667b', table: '#f7dcdc', far: '#fdf0ee', stick: '#fffaf6', line: '#c73f58', text: '#5c2e2c',
   key: [1, .97, .96], amb: 1.0, keyI: .6, refl: .3, gloss: 1 };
 const NUM = '一二三四五六七八九', HON = ['東', '南', '西', '北', '', '發', '中'], CW = 256, CH = 340;
 const PIN = { 2: [[0, -.6], [0, .6]], 3: [[-.6, -.7], [0, 0], [.6, .7]], 4: [[-.5, -.6], [.5, -.6], [-.5, .6], [.5, .6]], 5: [[-.6, -.68], [.6, -.68], [0, 0], [-.6, .68], [.6, .68]], 6: [[-.5, -.74], [.5, -.74], [-.5, .1], [.5, .1], [-.5, .78], [.5, .78]],
@@ -44,8 +44,8 @@ function atlas(help) { // 8x5칸
 const urls = new Map();
 function url(cell, help) { // cell -1: 뒷면
   const k = cell + (help ? 'h' : ''); if (urls.has(k)) return urls.get(k); const c = document.createElement('canvas'); c.width = 120; c.height = 172; const g = c.getContext('2d'), R = (y, h, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(1, y, 118, h, 20); g.fill(); };
-  R(12, 158, cell < 0 ? '#d9d5e6' : '#7f8adb'); R(6, 152, cell < 0 ? '#ece8f3' : '#dcd8e8'); R(1, 153, cell < 0 ? LOOK.back : '#fffdfb'); if (cell >= 0) { const q = document.createElement('canvas'); q.width = CW; q.height = CH; face(q.getContext('2d'), cell, help); g.drawImage(q, 7, 8, 106, 140); }
-  g.strokeStyle = '#c9c5e6'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(2, 2, 116, 167, 20); g.stroke();
+  R(12, 158, cell < 0 ? '#eadad6' : '#dc5f74'); R(6, 152, cell < 0 ? '#f7eeea' : '#eadfdb'); R(1, 153, cell < 0 ? LOOK.back : '#fffdfb'); if (cell >= 0) { const q = document.createElement('canvas'); q.width = CW; q.height = CH; face(q.getContext('2d'), cell, help); g.drawImage(q, 7, 8, 106, 140); }
+  g.strokeStyle = '#ebcdce'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(2, 2, 116, 167, 20); g.stroke();
   const u = c.toDataURL(); urls.set(k, u); return u;
 }
 const NAMES = [...['만', '통', '삭'].flatMap(s => [...'123456789'].map(n => n + s)), '동', '남', '서', '북', '백', '발', '중'], cellOf = id => id === 16 ? 34 : id === 52 ? 35 : id === 88 ? 36 : id >> 2;
