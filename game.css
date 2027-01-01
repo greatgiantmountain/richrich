@@ -93,3 +93,9 @@ dialog::backdrop{background:#f0c3c899}dialog h2{font-size:32px;margin-bottom:12p
 @media(max-height:520px){#home{gap:7px;padding:12px 22px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 12px);overflow:auto}#home h1{font-size:34px}#home p{display:none}#home button{min-height:40px}}
 #sFoot button{white-space:nowrap;flex:none}
 @media(max-height:520px){#sTop{position:absolute;right:0;padding:8px 16px;z-index:1}#sTop h2{display:none}#sTabs{padding-top:8px;padding-bottom:8px}#sTabs button{min-height:42px}#sFoot{min-height:0;padding:6px 20px}#sFoot>div{display:flex;align-items:baseline;gap:12px}#sFoot b{font-size:24px}#sFoot button{min-height:42px}}
+.yk li{align-items:center;gap:10px}.yk small{display:block;font-size:13px;line-height:1.35}.yk li>span{flex:none;font-weight:600}
+.why{background:#fdf0ef;border-radius:16px;padding:10px 14px;font-size:14.5px;margin:8px 0}.why>b{color:var(--c)}
+.tier{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:9px 0 0;padding:0;text-align:center}.tier li{background:#fff;border-radius:10px;padding:5px 1px}.tier b,.tier span{display:block;font-size:12.5px;line-height:1.35;white-space:nowrap}.tier b{font-size:14px;font-weight:600}.tier .on{background:var(--c);color:#fff}
+@media(max-width:420px){.tier b{font-size:13px}.tier span{font-size:11.5px}}
+#res{padding-bottom:0;z-index:4}#res .foot{background:#fff;margin:0 calc(-1*clamp(14px,4vw,30px));padding:10px clamp(14px,4vw,30px) 16px}
+@media(max-height:760px){#res{padding-top:14px}#res .hand{margin:6px 0}#res .yk{margin:6px 0}#res .pt{margin:4px 0;font-size:34px}#res .sco{margin:8px 0;gap:2px}#res .sco svg{width:28px;height:28px}}
