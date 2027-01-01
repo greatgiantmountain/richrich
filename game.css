@@ -61,6 +61,7 @@ dialog::backdrop{background:#f0c3c899}dialog h2{font-size:32px;margin-bottom:12p
 .learn #coach,.guide #coach{display:block}.learn #auto{display:none!important}#coach b{color:var(--c)}#coach.new{animation:rise .3s}
 @media(max-width:800px){#coach{top:58px;width:calc(100vw - 20px);font-size:16px;padding:10px 16px 12px}}
 @media(max-height:520px){#coach{top:6px;width:min(460px,calc(100vw - 220px));font-size:15px;padding:7px 14px 8px}}
+@media(max-height:520px){.guide #coach{width:min(460px,calc(100vw - 326px))}}@media(max-height:520px) and (max-width:620px){.guide #coach{top:54px;width:calc(100vw - 20px)}}
 #dTut{width:min(760px,calc(100vw - 20px));height:min(620px,calc(100% - 24px));padding:0;overflow:hidden}
 #dTut[open]{display:flex;flex-direction:column}
 #tTop{display:flex;align-items:center;gap:14px;padding:16px clamp(16px,4vw,32px) 0}#tTop progress{flex:1;height:8px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#f5dfe0}#tTop progress::-webkit-progress-bar{background:#f5dfe0}#tTop progress::-webkit-progress-value{background:var(--c);border-radius:9px}#tTop progress::-moz-progress-bar{background:var(--c)}#tTop button{min-height:40px;font-size:14px}
@@ -99,3 +100,6 @@ dialog::backdrop{background:#f0c3c899}dialog h2{font-size:32px;margin-bottom:12p
 @media(max-width:420px){.tier b{font-size:13px}.tier span{font-size:11.5px}}
 #res{padding-bottom:0;z-index:4}#res .foot{background:#fff;margin:0 calc(-1*clamp(14px,4vw,30px));padding:10px clamp(14px,4vw,30px) 16px}
 @media(max-height:760px){#res{padding-top:14px}#res .hand{margin:6px 0}#res .yk{margin:6px 0}#res .pt{margin:4px 0;font-size:34px}#res .sco{margin:8px 0;gap:2px}#res .sco svg{width:28px;height:28px}}
+@media(max-width:480px){.sb>div{grid-template-columns:34px minmax(0,1fr) 82px auto;gap:5px}.sb input{padding:0 7px;font-size:16px}.sb button{padding:0 11px;min-width:0}}
+@media(max-height:520px) and (min-width:560px){#res .pt{position:absolute;top:12px;right:clamp(14px,4vw,30px);margin:0;font-size:32px}}
+@media(max-height:520px) and (max-width:760px){.aim li:nth-child(n+2){display:none}}

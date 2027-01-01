@@ -110,7 +110,7 @@ const confetti = (q, n, v, s = .13) => { for (let i = 0; i < n; i++) { const a =
 const ring = (q, s, d = .5, c = CF[3], w = .07) => fx.push({ x: q.x, y: Math.max(.02, q.y - .3), z: q.z, s, d, c, w, t: 0 });
 let burst = null, slowMs = 16, tuned = 0, quality = 1, idle = 0;
 function frame(ms) {
-  requestAnimationFrame(frame); const raw = ms - last, dt = Math.min(.04, raw / 1000 || .016), T = ms / 1000; last = ms; idle = $('dTut').open || $('dScore').open ? idle + 1 : 0; if (document.hidden || idle > 20) return; // 수업 창이 떠 있으면 뒤의 상은 멈춰 둔다
+  requestAnimationFrame(frame); const raw = ms - last, dt = Math.min(.04, raw / 1000 || .016), td = Math.min(.25, raw / 1000 || .016), T = ms / 1000; last = ms; idle = $('dTut').open || $('dScore').open ? idle + 1 : 0; if (document.hidden || idle > 20) return; // 수업 창이 떠 있으면 뒤의 상은 멈춰 둔다
   if (raw < 400) { slowMs += (raw - slowMs) * .04; if (slowMs > 30 && ms - tuned > 2500 && quality * Math.min(2, devicePixelRatio || 1) >= 1) { quality *= .75; tuned = ms; slowMs = 16; st.resize(W, H, Math.min(2, devicePixelRatio || 1) * quality); } } // 느린 기기에서는 해상도를 낮춰 부드러움을 지킨다
   const m = RM ? 0 : 1; ox += (m * (mx / W * 2 - 1) - ox) * .05; oy += (m * -(my / H * 2 - 1) - oy) * .05; zoom += (zoomTo - zoom) * .06; shake *= Math.exp(-dt * 8); st.camera(ox + m * (Math.random() - .5) * shake * .05, oy + m * (Math.random() - .5) * shake * .05, m * zoom);
   ptr.vx *= .85; ptr.vz *= .85; if (phys) physStep(dt); const game = mode === 'game' && round;
@@ -118,7 +118,7 @@ function frame(ms) {
   const ht = hov >= 0 && game && round.pl[0].hand.includes(hov) ? hov >> 2 : -1, dora = game && round.showDora ? round.doraTypes() : [];
   for (const e of E) {
     const w = e.tw; let arc = 0;
-    if (w) { w.t += dt; if (w.t > 0) { const k = Math.min(1, w.t / w.dur), q = w.arc ? eIn(k) : eOut(k); for (const f of KEYS) e[f] = w.a[f] + (e.to[f] - w.a[f]) * q; arc = Math.sin(Math.PI * k) * w.arc; if (k >= 1) { e.tw = null; if (e.zone === 'wall') e.vis = 0; w.land && w.land(e); } } }
+    if (w) { w.t += td; if (w.t > 0) { const k = Math.min(1, w.t / w.dur), q = w.arc ? eIn(k) : eOut(k); for (const f of KEYS) e[f] = w.a[f] + (e.to[f] - w.a[f]) * q; arc = Math.sin(Math.PI * k) * w.arc; if (k >= 1) { e.tw = null; if (e.zone === 'wall') e.vis = 0; w.land && w.land(e); } } }
     if (!e.vis) continue; const own = game && e.zone === 'hand', act = own && (hov === e.id || sel === e.id); if (!(e.flash > 1)) e.hop += ((act ? (pend ? .28 : .12) : own && e.id === hintId ? .16 : 0) * e.s - e.hop) * .3; else e.hop += (.34 * e.s - e.hop) * .4;
     e.dim += ((own && pend && pend.only && !pend.only.includes(e.id) ? 1 : 0) - e.dim) * .2; if (e.flash > 0) e.flash -= dt * 1.8;
     let tn = 0; if (game) { if (own && e.id === hintId && pend) tn = -.55 - .2 * Math.sin(T * 5); else if (own && (isRed(e.id) || dora.includes(e.id >> 2))) tn = -.2; else if (e.id === lastDiscard && e.zone === 'river') tn = -.42; if (ht >= 0 && !own && e.id >> 2 === ht && e.zone !== 'opp' && e.rx < 0) tn = .5; } e.tint += (tn - e.tint) * .25;
