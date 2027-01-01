@@ -1,9 +1,9 @@
 /* 화면, 연출, 사람의 조작 */
 {
-const { tt, isRed, countOf, shanten, waits, Game } = Riichi, { AI, seen } = RiichiAI, { TH, TD } = TILE3;
+const { tt, isRed, countOf, shanten, waits, Game } = Riichi, { seen } = RiichiAI, Levels = RiichiLevels, { TH, TD } = TILE3;
 const $ = i => document.getElementById(i), body = document.body, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 환경 */ } };
-const cfg = { hit: 80, tone: 70, music: 40, mute: false, speed: 1, help: false, guide: false, ...load('jagae.cfg', {}) };
+const cfg = { hit: 80, tone: 70, music: 40, mute: false, speed: 1, help: false, guide: false, level: 'normal', ...load('jagae.cfg', {}) };
 const snd = new Sound(cfg); snd.kit = KITS.wood;
 let st; try { st = new Stage3($('cv')); } catch (e) { console.error(e); $('home').innerHTML = '<h1>셔벗 리치</h1><p>이 브라우저에서는 WebGL2를 쓸 수 없어 게임을 그리지 못합니다. 다른 브라우저로 열어 주세요.</p>'; throw Error('WebGL2 없음'); }
 
@@ -154,7 +154,7 @@ const img = id => `<img src="${Faces.url(id < 0 ? -1 : Faces.cellOf(id), helpOn)
 const landRiver = (vol, tone) => e => { snd.clack(vol, pan(e.x)); snd.tile(e.id, tone, pan(e.x), .012); ring(e, 1.7, .4); shake = Math.max(shake, vol); for (const o of E) if (o !== e && o.zone === 'river' && !o.tw && Math.hypot(o.x - e.x, o.z - e.z) < 1.8) o.hop = .05; };
 const view = {
   async start(r) {
-    round = r; r.showMid = r.showDora = r.hole = false; sticks = []; lastDiscard = -1; hintId = -1; zoomTo = 0; info(); if (!r.g.learn) store('jagae.save', { kyoku: r.g.kyoku, honba: r.g.honba, kyotaku: r.g.kyotaku, scores: r.g.scores, length: r.g.length }); board();
+    round = r; r.level = cfg.level; r.showMid = r.showDora = r.hole = false; sticks = []; lastDiscard = -1; hintId = -1; zoomTo = 0; info(); if (!r.g.learn) store('jagae.save', { kyoku: r.g.kyoku, honba: r.g.honba, kyotaku: r.g.kyotaku, scores: r.g.scores, length: r.g.length }); board();
     if (!RM) {
       const s = .84, R = 7.5; E.forEach(e => { if (!e.vis) Object.assign(e, { x: 0, y: -.6, z: 0, s: .7, rx: Q }); e.vis = 1; e.zone = 'mix'; e.to = { x: (Math.random() - .5) * R * 1.8, y: TD / 2 * s, z: (Math.random() - .5) * R * 1.8, rx: e.rx > 0 ? Q : Q, ry: e.ry + (Math.random() - .5) * 2, rz: 0, s }; const a = {}; for (const k of KEYS) a[k] = e[k]; e.tw = { a, t: -Math.random() * .16, dur: .38, arc: 1.4 }; });
       snd.slide(.8); for (let i = 0; i < 14; i++) snd.tick(.4, Math.random() - .5, .2 + Math.random() * .3); await sleep(560);
@@ -283,10 +283,12 @@ let autoWin = false, noCall = false, game = null, helpOn = cfg.help;
 const look = h => { if (h !== helpOn) { helpOn = h; st.setLook(Faces.LOOK, Faces.atlas(h)); } };
 $('aWin').onclick = () => { autoWin = !autoWin; $('aWin').setAttribute('aria-pressed', autoWin); snd.fx('button'); }; $('aCall').onclick = () => { noCall = !noCall; $('aCall').setAttribute('aria-pressed', noCall); snd.fx('button'); };
 const never = new Promise(() => {}), guard = (o, g) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : async (...a) => { if (g !== gen) return never; const v = await t[k](...a); return g === gen ? v : never; } });
+/* 고른 난이도로 두는 가상 플레이어. 대국 중에 바꾸면 다음 국부터 바뀐다 */
+function rival(style) { const by = {}, ai = r => by[r.level] ||= Levels.make(style, r.level); return { turn: (r, p, o) => ai(r).turn(r, p, o), react: (r, p, o) => ai(r).react(r, p, o) }; }
 function slow(ai) { return { async turn(r, p, o) { const t = performance.now(), v = await ai.turn(r, p, o); await sleep(Math.max(0, sp(r.pl[p].riichi ? 260 : 330 + Math.random() * 420) - (performance.now() - t))); return v; }, react: (r, p, o) => ai.react(r, p, o) }; }
 function start(length, saved, opt = {}) {
   const g = ++gen; snd.unlock(); pend = null; act([]); $('res').hidden = true; mode = 'game'; body.className = opt.learn ? 'learn' : ''; $('coach').innerHTML = ''; phys = null; round = null; view.shuffled = false; look(cfg.help || !!opt.learn); layout(); if (opt.learn) { autoWin = noCall = false; for (const b of ['aWin', 'aCall']) $(b).setAttribute('aria-pressed', false); }
-  game = new Game({ length, saved, nextWall: opt.nextWall, view: guard(opt.view ? Object.assign(Object.create(view), opt.view) : view, g), agents: (opt.agents || [human, ...WHO.slice(1).map(w => slow(new AI(w.style)))]).map(a => guard(a, g)) }); game.learn = !!opt.learn; game.run().catch(e => { if (g === gen) { console.error(e); splash('오류가 났습니다', null, 'soft'); } });
+  game = new Game({ length, saved, nextWall: opt.nextWall, view: guard(opt.view ? Object.assign(Object.create(view), opt.view) : view, g), agents: (opt.agents || [human, ...WHO.slice(1).map(w => slow(rival(w.style)))]).map(a => guard(a, g)) }); game.learn = !!opt.learn; game.run().catch(e => { if (g === gen) { console.error(e); splash('오류가 났습니다', null, 'soft'); } });
 }
 function home() { gen++; snd.fx('button'); pend = null; act([]); round = null; $('res').hidden = true; mode = 'title'; body.className = 'title'; look(cfg.help); sticks = []; zoomTo = 0; parts = []; decal(); const s = load('jagae.save', null), b = $('goOn'); b.hidden = !s; if (s) b.textContent = `이어하기 (${Riichi.WIND[((s.kyoku / 4) | 0) % 4]} ${s.kyoku % 4 + 1}국부터)`; layout(); }
 $('go4').onclick = () => { start(4); snd.fx('button'); }; $('go8').onclick = () => { start(8); snd.fx('button'); }; $('goOn').onclick = () => { const s = load('jagae.save', null); if (s) start(s.length, s); }; $('bHome').onclick = home;
@@ -306,12 +308,14 @@ $('book').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) retur
 function settings() {
   const pick = (k, t, o) => `<div class="o" role="group" aria-label="${t}">${t}<div>${o.map(([v, n]) => `<button type="button" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${cfg[k] === v}">${n}</button>`).join('')}</div></div>`, vol = (k, t) => `<label class="o">${t}<input type="range" id="v-${k}" data-k="${k}" min="0" max="100" value="${cfg[k]}"><output>${cfg[k]}</output></label>`;
   $('setBody').innerHTML = vol('hit', '부딪힘') + vol('tone', '고유음') + vol('music', '배경음')
-    + pick('mute', '소리', [[false, '켜기'], [true, '끄기']]) + pick('speed', '진행 속도', [[1, '보통'], [0.5, '빠르게']]) + pick('help', '패에 숫자 표시', [[false, '끄기'], [true, '켜기']]) + pick('guide', '초보자 가이드 (추천과 이유 보기)', [[false, '끄기'], [true, '켜기']])
+    + pick('mute', '소리', [[false, '켜기'], [true, '끄기']]) + pick('speed', '진행 속도', [[1, '보통'], [0.5, '빠르게']]) + pick('help', '패에 숫자 표시', [[false, '끄기'], [true, '켜기']]) + pick('guide', '초보자 가이드 (추천과 이유 보기)', [[false, '끄기'], [true, '켜기']]) + pick('level', '상대 난이도 (대국 중에는 다음 국부터)', LV)
     + (full.can ? `<div class="o" role="group" aria-label="전체 화면">전체 화면<div><button type="button" id="setFull">${full.on ? '끝내기' : '켜기'}</button></div></div>` : '');
 }
-$('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (k === 'guide') { snd.fx('button'); return setGuide(JSON.parse(b.dataset.v)); } cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
+const LV = Object.entries(Levels.LEVELS), setLevel = v => { cfg.level = v; apply('level'); document.querySelectorAll('[data-k="level"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === JSON.stringify(v))); };
+$('level').innerHTML = '<span>상대 난이도</span>' + LV.map(([v, n]) => `<button type="button" data-k="level" data-v='"${v}"'>${n}</button>`).join(''); $('level').onclick = e => { const b = e.target.closest('button'); if (!b) return; snd.unlock(); snd.fx('button'); setLevel(JSON.parse(b.dataset.v)); };
+$('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (k === 'guide') { snd.fx('button'); return setGuide(JSON.parse(b.dataset.v)); } if (k === 'level') { snd.fx('button'); return setLevel(JSON.parse(b.dataset.v)); } cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
 $('setBody').oninput = e => { const k = e.target.dataset.k; if (!k) return; cfg[k] = +e.target.value; e.target.nextElementSibling.value = cfg[k]; apply(k); }; $('setBody').onchange = e => { if (e.target.dataset.k === 'tone') snd.tile(41, 1); else if (e.target.dataset.k === 'hit') snd.clack(1); };
-function apply(k) { snd.apply(); const gb = $('bCoach'); gb.setAttribute('aria-pressed', cfg.guide); gb.textContent = '초보자 가이드 ' + (cfg.guide ? '켬' : '끔'); if (!k || k === 'help') { helpOn = cfg.help; st.setLook(Faces.LOOK, Faces.atlas(helpOn)); } store('jagae.cfg', cfg); }
+function apply(k) { snd.apply(); document.querySelectorAll('#level button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === JSON.stringify(cfg.level))); const gb = $('bCoach'); gb.setAttribute('aria-pressed', cfg.guide); gb.textContent = '초보자 가이드 ' + (cfg.guide ? '켬' : '끔'); if (!k || k === 'help') { helpOn = cfg.help; st.setLook(Faces.LOOK, Faces.atlas(helpOn)); } store('jagae.cfg', cfg); }
 const YAKU = [['리치', '1판', '울지 않고 텐파이를 선언'], ['일발', '1판', '리치 뒤 한 바퀴 안에 화료'], ['멘젠쯔모', '1판', '울지 않고 스스로 뽑아 화료'], ['핑후', '1판', '슌쯔 4개, 역패 아닌 머리, 양면 대기'], ['탕야오', '1판', '2부터 8까지만 사용'], ['역패', '1판', '백·발·중, 자풍, 장풍의 커쯔'], ['이페코', '1판', '같은 슌쯔 2개 (울면 무효)'], ['해저·하저·영상·창깡', '1판', '마지막 패, 깡 보충패, 가깡 패로 화료'],
   ['삼색동순', '2판 (울면 1)', '세 무늬의 같은 숫자 슌쯔'], ['일기통관', '2판 (울면 1)', '한 무늬 123 456 789'], ['찬타', '2판 (울면 1)', '모든 몸통에 1·9나 자패'], ['치또이쯔', '2판', '서로 다른 또이쯔 7개'], ['또이또이', '2판', '커쯔 4개'], ['산안커', '2판', '울지 않은 커쯔 3개'], ['삼색동각', '2판', '세 무늬의 같은 숫자 커쯔'], ['산깡쯔·소삼원·혼노두', '2판', '깡 3개 / 삼원패 둘과 머리 / 1·9와 자패만'],
   ['혼일색', '3판 (울면 2)', '한 무늬와 자패'], ['준찬타', '3판 (울면 2)', '모든 몸통에 1·9'], ['량페코', '3판', '이페코 2개'], ['청일색', '6판 (울면 5)', '한 무늬만'], ['역만', '', '국사무쌍, 스안커, 대삼원, 소사희, 대사희, 자일색, 녹일색, 청노두, 구련보등, 스깡쯔, 천화, 지화']];

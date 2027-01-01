@@ -6,7 +6,7 @@ async function open({ w, h, t = false, fast = 1, dpr = .5, block = false, init }
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); touch = t;
   ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: t, reducedMotion: who === 7 || fast > 1 ? 'reduce' : 'no-preference', deviceScaleFactor: dpr }); p = await ctx.newPage(); p.on('pageerror', e => note('오류: ' + e.stack.slice(0, 300))); p.on('console', m => m.type() === 'error' && note('콘솔 오류: ' + m.text().slice(0, 200)));
   await p.addInitScript(f => { const s = window.setTimeout; if (f > 1) window.setTimeout = (g, ms, ...a) => s(g, (ms || 0) / f, ...a); }, fast); if (block) await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
-  await p.goto('file://' + require('path').resolve('index.html')); await p.waitForFunction(() => window.jagae && document.body.classList.contains('title'), null, { timeout: 15000 }); await lazy(); await wait(300);
+  if (process.env.LEVEL) await p.addInitScript(l => { try { localStorage['jagae.cfg'] = JSON.stringify({ level: l }); } catch { } }, process.env.LEVEL); await p.goto('file://' + require('path').resolve('index.html')); await p.waitForFunction(() => window.jagae && document.body.classList.contains('title'), null, { timeout: 15000 }); await lazy(); await wait(300);
 }
 const lazy = () => p.evaluate(() => { const s = jagae.stage, d = s.draw; s.draw = function (t) { if (window.__draw) return d.call(this, t); for (const m of [this.tile, this.stick]) m.c = 0; this.xc = 0; }; });
 /* 지금 눌러야 할 버튼이 가려지거나 화면 밖이거나 너무 작은지 */

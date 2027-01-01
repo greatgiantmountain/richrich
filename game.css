@@ -105,3 +105,5 @@ dialog::backdrop{background:#f0c3c899}dialog h2{font-size:32px;margin-bottom:12p
 @media(max-height:520px) and (max-width:760px){.aim li:nth-child(n+2){display:none}}
 #menu #bFull{width:44px;padding:0;place-items:center}#bFull:not([hidden]){display:grid}.compact:not(.title) #bFull{display:none}#bFull svg{width:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#bFull .i,#bFull.on .o{display:none}#bFull.on .i{display:inline}
 #note{position:fixed;inset:64px auto auto 50%;translate:-50%;margin:0;border:0;color:inherit;padding:12px 20px;width:max-content;max-width:calc(100vw - 32px);border-radius:20px;background:#fff;box-shadow:0 8px 30px #c73f5838;z-index:9}
+#level{display:grid;grid-template-columns:auto repeat(3,1fr);align-items:center;gap:4px;padding:4px 4px 4px 18px;border-radius:30px;background:#fdf0ef;font-size:15px;font-weight:600}#home #level button{min-width:0;min-height:44px;padding:0 6px;font-size:15px;background:none;box-shadow:none}#home #level button[aria-pressed=true]{background:var(--c);color:#fff}
+@media(max-height:520px){#home #level button{min-height:38px}}
