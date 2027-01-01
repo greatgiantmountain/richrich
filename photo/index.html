@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>마작 사진 점수 계산</title>
+<meta name="claude:search" content="리치마작에서 이긴 손패를 사진으로 찍으면 패를 읽어 역, 판, 부와 점수를 계산해 주는 페이지. 읽은 패는 눌러서 고치고 리치, 쯔모, 바람 같은 조건을 고른다. 붉은 리치 과일 색의 둥근 패 그림. 마작 점수 계산기, riichi mahjong score calculator from photo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&family=Zen+Maru+Gothic:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>마작 사진 점수 계산</h1><p>이긴 손패를 찍으면 패를 읽어서 점수를 알려 줘요.</p></header>
+<main>
+  <section class="cloth" id="cloth">
+    <div id="guide" class="guide">
+      <figure class="g-dora"><div id="gDora"></div><figcaption>도라 표시패</figcaption></figure>
+      <figure class="g-hand"><div id="gHand"></div><figcaption>손패는 한 줄로</figcaption></figure>
+      <figure class="g-win"><div id="gWin"></div><figcaption>이긴 패는 조금 떼기</figcaption></figure>
+      <figure class="g-meld"><div id="gMeld"></div><figcaption>운 패는 오른쪽</figcaption></figure>
+    </div>
+    <div id="shots" class="shots" hidden></div>
+    <div class="pick">
+      <label class="btn main" for="fCam">사진 찍기</label><input id="fCam" type="file" accept="image/*" capture="environment">
+      <label class="btn" for="fPick">사진 고르기</label><input id="fPick" type="file" accept="image/*" multiple>
+      <button type="button" id="bAgain" hidden>확대해서 다시 읽기</button>
+      <button type="button" id="bStop" hidden>그만 읽기</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <div class="cols">
+    <section>
+      <div class="row head"><h2 id="hTitle">예시 손패</h2><button type="button" id="bUndo">되돌리기</button><button type="button" id="bClear">모두 지우기</button></div>
+      <div id="hand" class="hand"></div>
+      <div id="inds"></div>
+      <div id="sel"></div>
+      <div id="keys" class="keys"></div>
+    </section>
+    <section><h2>조건</h2><div id="cond"></div><div id="yaku"></div></section>
+  </div>
+</main>
+<footer id="bar" aria-live="polite"></footer>
+<script src="../js/engine.js"></script>
+<script src="../js/faces.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
