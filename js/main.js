@@ -290,13 +290,24 @@ function start(length, saved, opt = {}) {
 }
 function home() { gen++; snd.fx('button'); pend = null; act([]); round = null; $('res').hidden = true; mode = 'title'; body.className = 'title'; look(cfg.help); sticks = []; zoomTo = 0; parts = []; decal(); const s = load('jagae.save', null), b = $('goOn'); b.hidden = !s; if (s) b.textContent = `이어하기 (${Riichi.WIND[((s.kyoku / 4) | 0) % 4]} ${s.kyoku % 4 + 1}국부터)`; layout(); }
 $('go4').onclick = () => { start(4); snd.fx('button'); }; $('go8').onclick = () => { start(8); snd.fx('button'); }; $('goOn').onclick = () => { const s = load('jagae.save', null); if (s) start(s.length, s); }; $('bHome').onclick = home;
+/* 전체 화면. 허용하지 않는 브라우저(아이폰 등)에서는 단추를 보이지 않는다 */
+const full = { root: document.documentElement, get can() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }, get on() { return !!(document.fullscreenElement || document.webkitFullscreenElement); } };
+function paintFull() { const b = $('bFull'), t = full.on ? '전체 화면 끝내기' : '전체 화면으로 보기'; b.hidden = !full.can; b.classList.toggle('on', full.on); b.title = t; b.setAttribute('aria-label', t); const s = $('setFull'); if (s) s.textContent = full.on ? '끝내기' : '켜기'; }
+async function toggleFull() {
+  snd.unlock(); snd.fx('button'); const r = full.root;
+  try { if (full.on) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); else await (r.requestFullscreen ? r.requestFullscreen({ navigationUI: 'hide' }) : r.webkitRequestFullscreen()); }
+  catch { const n = $('note'); n.textContent = '이 창에서는 전체 화면을 쓸 수 없어요. 브라우저에서 게임만 따로 열어 보세요.'; n.hidden = false; n.showPopover?.(); clearTimeout(n.t); n.t = setTimeout(() => { n.hidePopover?.(); n.hidden = true; }, 5000); }
+}
+$('bFull').onclick = toggleFull; $('setBody').addEventListener('click', e => { if (e.target.id === 'setFull') toggleFull(); }); for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, paintFull); paintFull();
+addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && full.can && !/INPUT|TEXTAREA/.test(e.target.tagName)) toggleFull(); });
 for (const [b, d] of [['bSet', 'dSet'], ['bBook', 'dBook'], ['bGuide', 'dGuide']]) $(b).onclick = () => { snd.unlock(); snd.fx('button'); if (d === 'dBook') $('book').innerHTML = Faces.NAMES.map((n, i) => `<button type="button" data-t="${i}">${img(i * 4 + 1)}</button>`).join(''); $(d).showModal(); };
 document.querySelectorAll('dialog:not(#dTut):not(#dScore)').forEach(d => { d.querySelector('.close').onclick = () => { snd.fx('button'); d.close(); }; });
 $('book').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; snd.unlock(); snd.clack(0.6); snd.tile(b.dataset.t * 4 + 1, 1, 0, 0.012); };
 function settings() {
   const pick = (k, t, o) => `<div class="o" role="group" aria-label="${t}">${t}<div>${o.map(([v, n]) => `<button type="button" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${cfg[k] === v}">${n}</button>`).join('')}</div></div>`, vol = (k, t) => `<label class="o">${t}<input type="range" id="v-${k}" data-k="${k}" min="0" max="100" value="${cfg[k]}"><output>${cfg[k]}</output></label>`;
   $('setBody').innerHTML = vol('hit', '부딪힘') + vol('tone', '고유음') + vol('music', '배경음')
-    + pick('mute', '소리', [[false, '켜기'], [true, '끄기']]) + pick('speed', '진행 속도', [[1, '보통'], [0.5, '빠르게']]) + pick('help', '패에 숫자 표시', [[false, '끄기'], [true, '켜기']]) + pick('guide', '초보자 가이드 (추천과 이유 보기)', [[false, '끄기'], [true, '켜기']]);
+    + pick('mute', '소리', [[false, '켜기'], [true, '끄기']]) + pick('speed', '진행 속도', [[1, '보통'], [0.5, '빠르게']]) + pick('help', '패에 숫자 표시', [[false, '끄기'], [true, '켜기']]) + pick('guide', '초보자 가이드 (추천과 이유 보기)', [[false, '끄기'], [true, '켜기']])
+    + (full.can ? `<div class="o" role="group" aria-label="전체 화면">전체 화면<div><button type="button" id="setFull">${full.on ? '끝내기' : '켜기'}</button></div></div>` : '');
 }
 $('setBody').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (k === 'guide') { snd.fx('button'); return setGuide(JSON.parse(b.dataset.v)); } cfg[k] = JSON.parse(b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(k); [0, 0.13, 0.3].forEach(d => snd.clack(0.8, 0, d)); };
 $('setBody').oninput = e => { const k = e.target.dataset.k; if (!k) return; cfg[k] = +e.target.value; e.target.nextElementSibling.value = cfg[k]; apply(k); }; $('setBody').onchange = e => { if (e.target.dataset.k === 'tone') snd.tile(41, 1); else if (e.target.dataset.k === 'hit') snd.clack(1); };
