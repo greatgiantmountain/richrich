@@ -66,8 +66,9 @@ How to look
 What goes where
 - "hand": the concealed tiles, in photo order, including the winning tile.
 - "win": the 0-based index in "hand" of the winning tile, when one tile of the hand is clearly set apart, turned sideways or laid on top. Otherwise null.
-- "melds": only called groups, set apart from the hand, usually with one tile turned sideways. A concealed kan shows two tiles face down: list all four codes and use type "ankan". Types: "chi", "pon", "kan", "ankan". A group of the hand that is merely spaced out is not a meld.
+- "melds": only called groups, set apart from the hand, usually with one tile turned sideways. A concealed kan shows one or two of its four tiles face down: list all four codes and use type "ankan". Four identical face-up tiles side by side are a "kan", even with none turned sideways. Types: "chi", "pon", "kan", "ankan". A group of the hand that is merely spaced out, or stacked in its own row, is not a meld.
 - "dora": face-up dora indicator tiles that lie apart from the hand, such as on the wall. "ura": the indicators beneath them, only if clearly a second row. Write the tile you see, not the dora it points to.
+- The hand may be laid out in several rows or in spaced groups: read row by row, top to bottom.
 - Ignore discards, walls, other players' tiles and tile backs.
 - "unsure": the 0-based indexes in "hand" you are not fully certain of.
 - "box": the area holding the hand and melds as [left, top, right, bottom], fractions 0-1 of the FIRST image.
@@ -93,10 +94,16 @@ function parse(r) {
     const k = meldKind(t);
     if (k) melds.push({ k: k === 'kan' && m.type === 'ankan' ? 'ankan' : k, t }); else hand.push(...t.slice(0, 4).map(c => ({ c, q: true, w: false })));
   }
+  // 손패에 같은 패가 네 장 있고 그만큼 장수가 남으면 깡으로 묶는다
+  const auto = [];
+  for (let t = 0; t < 34 && hand.length + melds.length * 3 > 14; t++) {
+    const q = hand.filter(x => type(x.c) === t); if (q.length !== 4 || q.some(x => x.w)) continue;
+    q.forEach(x => hand.splice(hand.indexOf(x), 1)); melds.push({ k: 'kan', t: q.map(x => x.c) }); auto.push(t);
+  }
   const ind = v => list(v).map(code).filter(c => c != null).slice(0, 5);
   let box = list(r && r.box).map(Number); if (box.length !== 4 || box.some(v => !(v >= 0 && v <= 1)) || box[2] - box[0] < .05 || box[3] - box[1] < .02) box = null;
   const known = hand.some(x => x.w); if (!known && hand.length) hand[hand.length - 1].w = true;
-  return { found: !!(hand.length || melds.length), hand, melds, dora: ind(r && r.dora), ura: ind(r && r.ura), lost, known, box };
+  return { found: !!(hand.length || melds.length), hand, melds, dora: ind(r && r.dora), ura: ind(r && r.ura), lost, known, box, auto };
 }
 const text = c => c >= 34 ? '0' + 'mps'[c - 34] : c >= 27 ? c - 26 + 'z' : c % 9 + 1 + 'mps'[(c / 9) | 0];
 const API = { type, fresh, isKan, men, size, counts, meldKind, conds, calc, pay, PROMPT, AGAIN, parse, code, text };

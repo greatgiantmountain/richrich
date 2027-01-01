@@ -34,6 +34,7 @@ node tools/coach.js      # 가이드의 추천을 실제로 눌러 가며 두기
 node tools/score.js      # 점수 계산기를 실제로 눌러 보기
 node tools/photo.js        # 사진 점수 계산기를 실제로 눌러 보기 (Claude의 답은 흉내)
 node tools/result.js     # 결과 창을 화면 크기별로 찍기
+node tools/people.js <사진 폴더> <찍을 폴더>   # 가상 사용자 10명이 사진 점수 계산기를 써 보기
 node tools/kits.js       # 소리 시안(sounds.html)을 모두 눌러 보고 크기를 비교
 node tools/scene.js      # 후반 장면을 여러 화면 크기로 찍기
 node tools/play.js d 1400 850 50   # 브라우저에서 자동으로 두며 화면 찍기 (Playwright)

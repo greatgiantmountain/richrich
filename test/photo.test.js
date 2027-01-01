@@ -16,4 +16,7 @@ const r = C.parse({ hand: ['3p', '4P', '0p', '?', '8z', '9m'], win: 2, unsure: [
 assert.equal(r.lost, 2); assert.deepEqual(r.melds.map(m => m.k), ['ankan', 'chi']); assert.equal(r.hand.length, 7); assert(r.hand[2].w && r.known && r.hand[1].q && r.hand[3].q); assert.deepEqual(r.dora, [1]); assert(r.box);
 for (const bad of [null, [], 'x', {}, { hand: 'abc', melds: 5, box: [1] }, { found: false }]) assert.equal(C.parse(bad).found, false);
 assert(C.parse({ hand: ['1m', '2m'], win: null }).hand[1].w);
+const kan = C.parse({ hand: '5s 5s 5s 1z 1z 1z 1z 9p 9p 9p 1m 1m 1m 4p 4p'.split(' '), win: null });
+assert.deepEqual(kan.melds, [{ k: 'kan', t: [27, 27, 27, 27] }]); assert.equal(kan.hand.length, 11);
+assert.equal(C.parse({ hand: '1m 1m 1m 1m 2m 3m 5p 5p 5p 7s 8s 9s 2z 2z'.split(' ') }).melds.length, 0); // 14장이면 깡이 아니다
 console.log('photo ok');
